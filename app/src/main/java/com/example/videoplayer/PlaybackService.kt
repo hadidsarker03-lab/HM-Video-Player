@@ -7,6 +7,9 @@ import androidx.media3.common.AuxEffectInfo
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
@@ -40,7 +43,14 @@ class PlaybackService : MediaSessionService() {
         val renderers = DefaultRenderersFactory(this)
             .setMediaCodecSelector(selector)
             .setEnableDecoderFallback(true)
+        // লোকাল ফাইলের জন্য: দ্রুত শুরু, আর পেছনের ২০ সেকেন্ড মেমরিতে রাখা (পেছনে সিক করলে আবার লোড হয় না)
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(15_000, 50_000, 300, 1_000)
+            .setBackBuffer(20_000, true)
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
         val player = ExoPlayer.Builder(this, renderers)
+            .setLoadControl(loadControl)
             .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .setHandleAudioBecomingNoisy(true)
@@ -111,6 +121,20 @@ class PlaybackService : MediaSessionService() {
                 p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !enabled).build()
             } catch (e: Exception) { Dbg.w("PlaybackService.setVideoEnabled", e) }
+        }
+
+        private val uiHandler = Handler(Looper.getMainLooper())
+        private val videoOffRun = Runnable { setVideoEnabled(false) }
+
+        // ব্যাকগ্রাউন্ডে গেলে ভিডিও ট্র্যাক সঙ্গে সঙ্গে না বন্ধ করে একটু পরে বন্ধ করা:
+        // অল্প সময়ে ফিরে এলে ভিডিও আবার লোড/বাফার হয় না
+        fun scheduleVideoOff(delayMs: Long) {
+            uiHandler.removeCallbacks(videoOffRun)
+            if (delayMs <= 0L) setVideoEnabled(false) else uiHandler.postDelayed(videoOffRun, delayMs)
+        }
+
+        fun cancelVideoOff() {
+            uiHandler.removeCallbacks(videoOffRun)
         }
 
         // ব্যাকগ্রাউন্ডে যাওয়ার আগে সার্ভিসকে ফোরগ্রাউন্ডে তোলা, যাতে সিস্টেম প্লেব্যাক না মারে

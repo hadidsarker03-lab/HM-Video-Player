@@ -13,7 +13,8 @@
         android:layout_height="match_parent"
         app:resize_mode="zoom"
         app:surface_type="texture_view"
-        app:show_buffering="when_playing"
+        app:keep_content_on_player_reset="true"
+        app:show_buffering="never"
         app:use_controller="false" />
 
     <!-- অডিও স্ক্রিন: "Playing Now" স্টাইল -->

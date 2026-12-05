@@ -244,6 +244,27 @@ class PlayerActivity : AppCompatActivity() {
     private var volAccum = 0f
     private var volLevel = 0f
 
+    // ExoPlayer না পারলে libVLC ইঞ্জিনে একবারই চেষ্টা (লুপ ঠেকাতে)
+    private var vlcTried = false
+
+    // VLC ইঞ্জিনে চালু: ExoPlayer ফেইল করলে অটো (auto = true), অথবা মেনু থেকে হাতে
+    private fun openWithVlc(auto: Boolean): Boolean {
+        val p = player ?: return false
+        if (uris.isEmpty()) return false
+        val idx = p.currentMediaItemIndex.coerceIn(0, uris.size - 1)
+        if (!VlcPlayerActivity.canPlay(uris[idx])) {
+            if (!auto) Toast.makeText(this, R.string.vlc_vault, Toast.LENGTH_LONG).show()
+            return false
+        }
+        vlcTried = true
+        Toast.makeText(this, R.string.vlc_switching, Toast.LENGTH_SHORT).show()
+        val pos = p.currentPosition
+        p.pause()
+        startActivity(VlcPlayerActivity.intent(this, ArrayList(uris), ArrayList(titles), idx, pos))
+        if (auto) finish()
+        return true
+    }
+
     private val playerListener = object : Player.Listener {
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) showEndCard()
@@ -254,6 +275,7 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            if (!vlcTried && error.errorCode in VlcPlayerActivity.FALLBACK_ERRORS && openWithVlc(true)) return
             Toast.makeText(
                 this@PlayerActivity,
                 getString(R.string.err_play, error.errorCodeName),
@@ -454,12 +476,18 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         player = c
-        // ফিরে এলে ভিডিও ট্র্যাক আবার চালু
+        // ফিরে এলে ভিডিও ট্র্যাক আবার চালু (বন্ধ হওয়ার আগে ফিরলে কিছুই বদলায় না, তাই রিলোড হয় না)
+        PlaybackService.cancelVideoOff()
         PlaybackService.setVideoEnabled(true)
         // সার্ভিসটা স্টার্টেড রাখি, যাতে স্ক্রিন বন্ধ/অ্যাপ মিনিমাইজেও প্লেব্যাক না থামে
         try { startService(Intent(this, PlaybackService::class.java)) } catch (e: Exception) { Dbg.w("PlayerActivity.onControllerReady", e) }
         askBatteryOnce()
         playerView.player = c
+        // লোকাল ফাইলে বাফারিং-এর চাকা দেখানো হয় না (ক্ষণিকের লোডও চাকা হয়ে ঝলকাত); শুধু অনলাইন স্ট্রিমে দেখায়
+        playerView.setShowBuffering(
+            if (uris.any { it.startsWith("http") }) PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+            else PlayerView.SHOW_BUFFERING_NEVER
+        )
         c.addListener(playerListener)
 
         if (needLoad || c.mediaItemCount == 0) {
@@ -467,7 +495,14 @@ class PlayerActivity : AppCompatActivity() {
                 finish()
                 return
             }
-            loadItems(c)
+            if (alreadyLoaded(c)) {
+                // একই তালিকা প্লেয়ারে আগে থেকেই আছে: আবার লোড না করে চলমান জায়গা থেকেই চালানো
+                if (c.currentMediaItemIndex != savedIndex) c.seekToDefaultPosition(savedIndex)
+                if (savedPlayWhenReady) c.play()
+                needLoad = false
+            } else {
+                loadItems(c)
+            }
         }
         onItemChanged(c.currentMediaItem)
         applyVideoDisplay()
@@ -479,6 +514,16 @@ class PlayerActivity : AppCompatActivity() {
         )
         updateProgress()
         scheduleAutoHide()
+    }
+
+    // সার্ভিসের প্লেয়ারে এই একই ফাইলগুলো (একই ক্রমে) আগে থেকেই লোড করা আছে কি না
+    private fun alreadyLoaded(c: MediaController): Boolean {
+        if (c.mediaItemCount != uris.size || c.mediaItemCount == 0) return false
+        if (c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED) return false
+        for (i in uris.indices) {
+            if (c.getMediaItemAt(i).mediaId != uris[i]) return false
+        }
+        return true
     }
 
     private fun loadItems(c: MediaController) {
@@ -626,14 +671,16 @@ class PlayerActivity : AppCompatActivity() {
             // ব্যাকগ্রাউন্ড প্লে চালু থাকলে ব্যাক/হোম/স্ক্রিন বন্ধ — সবখানেই শব্দ চলতে থাকে।
             // শুধু থামানো অবস্থায় বের হলে নোটিফিকেশন ফেলে না রেখে সেশন পরিষ্কার করা হয়।
             val playingNow = c.playWhenReady && c.playbackState != Player.STATE_ENDED
+            val listening = !isAudio && AppSettings.listenBg(this) && !AppSettings.videoDisplay(this)
             val keepPlaying = isAudio || FloatingPlayer.active ||
-                (AppSettings.backgroundPlay(this) && playingNow)
+                ((AppSettings.backgroundPlay(this) || listening) && playingNow)
             if (!keepPlaying) {
                 c.pause()
                 if (isFinishing) c.clearMediaItems()
             } else if (!FloatingPlayer.active && !isAudio) {
                 // ব্যাকগ্রাউন্ডে ছবির দরকার নেই: ভিডিও ট্র্যাক বন্ধ করলে শুধু শব্দ নিরবচ্ছিন্ন চলে
-                PlaybackService.setVideoEnabled(false)
+                // শুধু শোনার মোডে ভিডিও আগে থেকেই বন্ধ; নইলে ৬০ সেকেন্ড পরে বন্ধ (ছোট বিরতিতে রিলোড এড়াতে)
+                PlaybackService.scheduleVideoOff(if (listening) 0L else 60_000L)
                 PlaybackService.ensureForeground()
             } else {
                 PlaybackService.ensureForeground()
@@ -804,10 +851,11 @@ class PlayerActivity : AppCompatActivity() {
             if (isAudio) {
                 player?.let { PlayerDialogs.tracks(this, it, C.TRACK_TYPE_AUDIO) }
             } else {
+                // অটো ব্যাকগ্রাউন্ড প্লে বন্ধ থাকলেও এই বাটনে চাপলে ব্যাকগ্রাউন্ডে চলবে (সেটিং বদলায় না)
                 AppSettings.setVideoDisplay(this, false)
-                AppSettings.setBackgroundPlay(this, true)
+                AppSettings.setListenBg(this, true)
                 applyVideoDisplay()
-                flash(getString(R.string.bgplay_on), R.drawable.ic_headset)
+                flash(getString(R.string.listen_on), R.drawable.ic_headset)
             }
             scheduleAutoHide()
         }
@@ -1558,6 +1606,9 @@ class PlayerActivity : AppCompatActivity() {
             },
             Cell(R.drawable.ic_queue, R.string.p_queue) {
                 hidePanel(); player?.let { PlayerDialogs.queue(this, it) }
+            },
+            Cell(R.drawable.ic_play_circle, R.string.vlc_engine) {
+                hidePanel(); openWithVlc(false)
             }
         ))
 

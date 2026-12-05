@@ -26,3 +26,7 @@
 -dontwarn org.checkerframework.**
 -dontwarn javax.annotation.**
 -dontwarn kotlin.Unit
+
+# libVLC (JNI থেকে ডাকা ক্লাস R8 যেন না মোছে)
+-keep class org.videolan.libvlc.** { *; }
+-dontwarn org.videolan.**

@@ -156,7 +156,7 @@
     <string name="sc_eq">ইকুয়ালাইজার</string>
     <string name="sc_speed">স্পিড</string>
     <string name="sc_screenshot">স্ক্রিনশট</string>
-    <string name="sc_bgplay">ব্যাকগ্রাউন্ড প্লে</string>
+    <string name="sc_bgplay">অটো ব্যাকগ্রাউন্ড প্লে</string>
     <string name="sc_rotation">স্ক্রিন রোটেশন</string>
     <string name="sc_mirror">মিরর মোড</string>
     <string name="sc_vflip">ভার্টিক্যাল ফ্লিপ</string>
@@ -499,4 +499,12 @@
     <string name="end_replay">আবার চালান</string>
     <string name="end_next">পরের ভিডিও</string>
     <string name="text_color_unreadable">এই রংটা বর্তমান ব্যাকগ্রাউন্ডে পড়া কষ্টকর। ডার্ক মোডে বা অন্য রং চেষ্টা করুন।</string>
+    <string name="vlc_engine">VLC ইঞ্জিনে চালান</string>
+    <string name="vlc_switching">VLC ইঞ্জিনে চালানো হচ্ছে…</string>
+    <string name="vlc_vault">লক করা ফাইল VLC ইঞ্জিনে চালানো যায় না</string>
+    <string name="vlc_err">VLC ইঞ্জিনও এই ফাইল চালাতে পারছে না</string>
+    <string name="vlc_audio">অডিও ট্র্যাক</string>
+    <string name="vlc_subs">সাবটাইটেল</string>
+    <string name="vlc_no_tracks">কোনো ট্র্যাক নেই</string>
+    <string name="listen_on">ব্যাকগ্রাউন্ডে চলবে (শুধু অডিও)</string>
 </resources>

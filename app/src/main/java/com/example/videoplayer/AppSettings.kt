@@ -282,7 +282,18 @@ object AppSettings {
     fun videoDisplay(c: Context): Boolean = prefs(c).getBoolean("video_display", true)
 
     fun setVideoDisplay(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean("video_display", on).apply()
+        // ভিডিও আবার দেখালে হেডফোনের "শুধু শোনা" মোডও বন্ধ
+        val e = prefs(c).edit()
+        e.putBoolean("video_display", on)
+        if (on) e.putBoolean("listen_bg", false)
+        e.apply()
+    }
+
+    // হেডফোন আইকনে চেপে চালু করা "ব্যাকগ্রাউন্ডে শোনা": অটো ব্যাকগ্রাউন্ড প্লে বন্ধ থাকলেও এটা চালু থাকলে চলতে থাকে
+    fun listenBg(c: Context): Boolean = prefs(c).getBoolean("listen_bg", false)
+
+    fun setListenBg(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean("listen_bg", on).apply()
     }
 
     // ইকুয়ালাইজার ও অডিও ইফেক্ট

@@ -38,3 +38,4 @@ Vault.kt
 Lyrics.kt
 Updater.kt
 EndCard.kt
+VlcPlayerActivity.kt

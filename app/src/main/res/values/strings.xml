@@ -156,7 +156,7 @@
     <string name="sc_eq">Equalizer</string>
     <string name="sc_speed">Speed</string>
     <string name="sc_screenshot">Screenshot</string>
-    <string name="sc_bgplay">Background Play</string>
+    <string name="sc_bgplay">Auto Background Play</string>
     <string name="sc_rotation">Screen Rotation</string>
     <string name="sc_mirror">Mirror Mode</string>
     <string name="sc_vflip">Vertical Flip</string>
@@ -499,4 +499,12 @@
     <string name="end_replay">Replay</string>
     <string name="end_next">Next</string>
     <string name="text_color_unreadable">This colour is hard to read on the current background. Try Dark mode or another colour.</string>
+    <string name="vlc_engine">Play with VLC engine</string>
+    <string name="vlc_switching">Switching to VLC engine…</string>
+    <string name="vlc_vault">Locked files can\'t be played with the VLC engine</string>
+    <string name="vlc_err">VLC engine can\'t play this file either</string>
+    <string name="vlc_audio">Audio track</string>
+    <string name="vlc_subs">Subtitles</string>
+    <string name="vlc_no_tracks">No tracks available</string>
+    <string name="listen_on">Playing in background (audio only)</string>
 </resources>
