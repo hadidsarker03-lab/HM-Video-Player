@@ -496,7 +496,7 @@ class PlayerActivity : AppCompatActivity() {
         try { startService(Intent(this, PlaybackService::class.java)) } catch (e: Exception) { Dbg.w("PlayerActivity.onControllerReady", e) }
         askBatteryOnce()
         playerView.player = c
-        PlaybackService.engineListener = { rebindVideo() }
+        PlaybackService.engineListener = { playerView.post { rebindVideo() } }
         reportVideoWindow()
         // লোকাল ফাইলে বাফারিং-এর চাকা দেখানো হয় না (ক্ষণিকের লোডও চাকা হয়ে ঝলকাত); শুধু অনলাইন স্ট্রিমে দেখায়
         playerView.setShowBuffering(

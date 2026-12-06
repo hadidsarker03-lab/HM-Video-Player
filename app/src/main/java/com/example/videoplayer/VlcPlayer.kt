@@ -130,6 +130,11 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
     private var atEnd = false        // আইটেমের শেষে থেমে আছে (pauseAtEnd) বা VLC থেমে গেছে
     private var lastSync = 0L
     private var firstPlay = true
+    // বদলানোর সময় ভিডিওর পর্দা (Surface) একটু পরে আসে: VLC-কে ভিডিও আউটপুট ছাড়া চালু করলে শুধু শব্দ আসে,
+    // তাই পর্দা না আসা পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) চালু করা আটকে রাখা হয়
+    private var awaitSurface = true
+    private var waitingSurface = false
+    private val startRun = Runnable { startPlayback() }
     private var videoWasDisabled = false
     private var released = false
     @Volatile var pauseAtEnd = false
@@ -513,12 +518,45 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
         player.setMedia(media)
         media.release()
         applyVout()
-        player.play()
+        val voutReady = try { player.getVLCVout().areViewsAttached() } catch (_: Throwable) { false }
+        val videoOff = trackParams.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO)
+        if (awaitSurface && !voutReady && !videoOff) {
+            waitingSurface = true
+            main.removeCallbacks(startRun)
+            main.postDelayed(startRun, 1500)
+        } else {
+            startPlayback()
+        }
+    }
+
+    private fun startPlayback() {
+        main.removeCallbacks(startRun)
+        waitingSurface = false
+        awaitSurface = false
+        val player = mp ?: return
+        if (!started) return
+        try { player.play() } catch (e: Throwable) { Dbg.w("VlcPlayer.startPlayback", e) }
         if (playWhenReady) acquireFocus()
+    }
+
+    // ভিডিও চলার পরে পর্দা জুড়লে VLC-র ভিডিও আউটপুট নতুন করে তৈরি করানো (ভিডিও ট্র্যাক বন্ধ করে আবার চালু)
+    private fun scheduleVideoRecreate() {
+        main.postDelayed({
+            val p = mp ?: return@postDelayed
+            val off = trackParams.disabledTrackTypes.contains(C.TRACK_TYPE_VIDEO)
+            if (started && !waitingSurface && !off && videoSize == VideoSize.UNKNOWN) {
+                try {
+                    p.setVideoTrackEnabled(false)
+                    p.setVideoTrackEnabled(true)
+                } catch (e: Throwable) { Dbg.w("VlcPlayer.recreateVideo", e) }
+            }
+        }, 400)
     }
 
     private fun stopMedia() {
         started = false
+        waitingSurface = false
+        main.removeCallbacks(startRun)
         atEnd = false
         pendingSeek = -1L
         try { mp?.stop() } catch (_: Throwable) {}
@@ -541,7 +579,7 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
             acquireFocus()
             if (atEnd) {
                 advanceFromEnd()
-            } else if (started) {
+            } else if (started && !waitingSurface) {
                 try { mp?.play() } catch (e: Throwable) { Dbg.w("VlcPlayer.play", e) }
             } else if (entries.isNotEmpty() && state != Player.STATE_IDLE) {
                 openCurrent(positionMs)
@@ -685,6 +723,10 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
                 vout.setVideoSurface(s, null)
                 vout.setWindowSize(winW, winH)
                 vout.attachViews(layoutListener)
+                player.setVideoScale(MediaPlayer.ScaleType.SURFACE_FILL)
+                if (waitingSurface) startPlayback()
+                else if (started && videoSize == VideoSize.UNKNOWN) scheduleVideoRecreate()
+                return
             } else {
                 vout.setWindowSize(winW, winH)
             }

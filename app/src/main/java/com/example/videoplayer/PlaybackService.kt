@@ -173,6 +173,8 @@ class PlaybackService : MediaSessionService() {
                     e.playbackParameters.speed, e.volume, e.repeatMode, e.shuffleModeEnabled,
                     e.trackSelectionParameters, pausedAtEnd
                 )
+                // ExoPlayer ভিডিওর পর্দা ছেড়ে দেয়, নইলে VLC সেই পর্দায় আঁকতে পারে না
+                try { e.clearVideoSurface() } catch (t: Exception) { Dbg.w("PlaybackService.clearSurface", t) }
                 session.setPlayer(v)
                 current = v
                 vlc = v
