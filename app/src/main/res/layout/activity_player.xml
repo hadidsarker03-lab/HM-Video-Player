@@ -231,6 +231,7 @@
             android:id="@+id/btnSideMagic"
             android:layout_width="44dp"
             android:layout_height="44dp"
+            android:visibility="gone"
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_side_btn"
             android:contentDescription="@string/desc_magic_cut">

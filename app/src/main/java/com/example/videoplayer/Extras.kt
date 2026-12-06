@@ -45,7 +45,9 @@ object RecycleBin {
                     val isVideo = c.getInt(2) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
                     val base = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                     else MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                    out.add(Entry(ContentUris.withAppendedId(base, id), c.getString(1) ?: id.toString(), isVideo))
+                    // ট্র্যাশে থাকা ফাইল চিনতে MediaProvider-কে includeTrashed লাগে, নইলে রিস্টোর/ডিলিট রিকোয়েস্ট ফাইল খুঁজে পায় না
+                    val u = MediaStore.setIncludeTrashed(ContentUris.withAppendedId(base, id))
+                    out.add(Entry(u, c.getString(1) ?: id.toString(), isVideo))
                 }
             }
         } catch (e: Exception) { Dbg.w("Extras.list", e) }

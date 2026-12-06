@@ -4,6 +4,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.content.ContentValues
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -257,11 +258,61 @@ class RecycleBinActivity : MediaActivity() {
         if (uris.isEmpty()) return
         try {
             val pi = MediaStore.createTrashRequest(contentResolver, uris, false)
-            requestGrant(pi.intentSender) {
-                MediaActions.finishChange(this, uris.size, R.string.bin_restored) { checked.removeAll(uris.toSet()); load() }
-            }
+            requestGrant(pi.intentSender) { verifyRestore(uris) }
         } catch (e: Exception) {
-            Toast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
+            Dbg.w("RecycleBinActivity.restore", e)
+            restoreDirect(uris)
+        }
+    }
+
+    // অনুমতির পরেও ফাইল বিনে থেকে গেলে সরাসরি আনট্র্যাশ করার চেষ্টা
+    private fun verifyRestore(uris: List<Uri>) {
+        lifecycleScope.launch {
+            val left = withContext(Dispatchers.IO) { RecycleBin.list(applicationContext).map { it.uri }.toSet() }
+            val stuck = uris.filter { it in left }
+            if (stuck.isEmpty()) {
+                MediaActions.finishChange(this@RecycleBinActivity, uris.size, R.string.bin_restored) { checked.removeAll(uris.toSet()); load() }
+            } else {
+                restoreDirect(stuck)
+            }
+        }
+    }
+
+    private fun untrash(uris: List<Uri>): List<Uri> = uris.filter { u ->
+        try {
+            val cv = ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, 0) }
+            contentResolver.update(u, cv, null, null) <= 0
+        } catch (e: Exception) {
+            Dbg.w("RecycleBinActivity.untrash", e)
+            true
+        }
+    }
+
+    private fun finishRestore(all: List<Uri>, failedCount: Int) {
+        if (failedCount > 0) Toast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
+        MediaActions.finishChange(this, all.size - failedCount, R.string.bin_restored) { checked.removeAll(all.toSet()); load() }
+    }
+
+    private fun restoreDirect(uris: List<Uri>) {
+        lifecycleScope.launch {
+            val failed = withContext(Dispatchers.IO) { untrash(uris) }
+            if (failed.isEmpty()) {
+                finishRestore(uris, 0)
+                return@launch
+            }
+            // লেখার অনুমতি না থাকলে সিস্টেমের অনুমতি-ডায়ালগ চেয়ে আবার চেষ্টা
+            try {
+                val pi = MediaStore.createWriteRequest(contentResolver, failed)
+                requestGrant(pi.intentSender, { finishRestore(uris, failed.size) }) {
+                    lifecycleScope.launch {
+                        val again = withContext(Dispatchers.IO) { untrash(failed) }
+                        finishRestore(uris, again.size)
+                    }
+                }
+            } catch (e: Exception) {
+                Dbg.w("RecycleBinActivity.restoreDirect", e)
+                finishRestore(uris, failed.size)
+            }
         }
     }
 

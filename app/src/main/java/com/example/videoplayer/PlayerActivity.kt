@@ -1633,10 +1633,8 @@ class PlayerActivity : AppCompatActivity() {
             },
             Cell(R.drawable.ic_queue, R.string.p_queue) {
                 hidePanel(); player?.let { PlayerDialogs.queue(this, it) }
-            },
-            Cell(R.drawable.ic_play_circle, R.string.vlc_engine) {
-                hidePanel(); openWithVlc()
             }
+            // "VLC ইঞ্জিনে চালান" ঘর লুকানো (openWithVlc() আছে, ExoPlayer না পারলে অটো VLC-তে যাওয়াও চালু)
         ))
 
         // ২. প্লে সেটিংস: প্রথম চারটি রেফারেন্সের মতো (A-B, নাইট, মিরর, টাইমার), বাকিগুলো তার নিচে
