@@ -38,7 +38,9 @@ dependencies {
 
 ## VLC ইঞ্জিন (ফলব্যাক)
 
-- `libvlc-all:3.6.0` যোগ করা হয়েছে; `VlcPlayerActivity.kt` libVLC দিয়ে চালায়।
-- ExoPlayer কনটেইনার/কোডেক এরর দিলে অটো VLC-তে যায় (একবারই)। প্লেয়ারের More প্যানেলের "VLC ইঞ্জিনে চালান" দিয়ে হাতেও চালানো যায়।
+- `libvlc-all:3.6.0` যোগ করা হয়েছে। `VlcPlayer.kt` libVLC-কে media3 `Player` হিসেবে মুড়ে দেয়, তাই PlayerActivity-র সব ফিচার (জেসচার, কিউ, ট্র্যাক, নোটিফিকেশন, ব্যাকগ্রাউন্ড) দুই ইঞ্জিনেই একই কাজ করে।
+- ExoPlayer কনটেইনার/কোডেক এরর দিলে `PlaybackService` চুপচাপ VLC-তে বদলে যায় (প্লেলিস্ট, জায়গা, স্পিড, ভলিউম সাথে যায়)। More প্যানেলের "VLC ইঞ্জিনে চালান" দিয়ে হাতেও বদলানো যায়।
+- নতুন তালিকা খুললে আবার ExoPlayer দিয়ে শুরু হয় (`PlaybackService.useExo()`)।
+- EQ/বাস/ভার্চুয়ালাইজার VLC-র অডিও সেশনে লাগে (`--audiotrack-session-id`)। রিভার্ব শুধু ExoPlayer-এ।
 - ভল্টের এনক্রিপ্টেড ফাইল VLC-তে চলে না (শুধু ExoPlayer-এর VaultDataSource পড়তে পারে)।
 - APK ছোট রাখতে শুধু `arm64-v8a` ও `armeabi-v7a` রাখা হয়েছে।

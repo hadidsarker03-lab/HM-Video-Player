@@ -244,25 +244,36 @@ class PlayerActivity : AppCompatActivity() {
     private var volAccum = 0f
     private var volLevel = 0f
 
-    // ExoPlayer না পারলে libVLC ইঞ্জিনে একবারই চেষ্টা (লুপ ঠেকাতে)
-    private var vlcTried = false
+    // মেনু থেকে হাতে VLC ইঞ্জিনে বদলানো: একই স্ক্রিন, একই কন্ট্রোল, চলমান জায়গা থেকেই চলে
+    private fun openWithVlc() {
+        if (PlaybackService.usingVlc || PlaybackService.switchToVlc()) return
+        val p = player
+        val raw = p?.currentMediaItem?.localConfiguration?.uri?.toString()
+        val locked = raw != null && !VlcEngine.canPlay(raw)
+        Toast.makeText(this, if (locked) R.string.vlc_vault else R.string.vlc_err, Toast.LENGTH_LONG).show()
+    }
 
-    // VLC ইঞ্জিনে চালু: ExoPlayer ফেইল করলে অটো (auto = true), অথবা মেনু থেকে হাতে
-    private fun openWithVlc(auto: Boolean): Boolean {
-        val p = player ?: return false
-        if (uris.isEmpty()) return false
-        val idx = p.currentMediaItemIndex.coerceIn(0, uris.size - 1)
-        if (!VlcPlayerActivity.canPlay(uris[idx])) {
-            if (!auto) Toast.makeText(this, R.string.vlc_vault, Toast.LENGTH_LONG).show()
-            return false
+    // ইঞ্জিন (ExoPlayer ↔ VLC) বদলালে ভিডিও ভিউ নতুন ইঞ্জিনে আবার জুড়ে দেওয়া
+    private fun rebindVideo() {
+        val c = player ?: return
+        if (!::playerView.isInitialized) return
+        playerView.player = null
+        playerView.player = c
+        reportVideoWindow()
+    }
+
+    // VLC আউটপুট উইন্ডোর মাপ লাগে: ভিডিও ভিউয়ের সাইজ বদলালেই জানিয়ে দেওয়া
+    private var videoWindowHooked = false
+
+    private fun reportVideoWindow() {
+        val v = playerView.videoSurfaceView ?: return
+        if (v.width > 0 && v.height > 0) PlaybackService.setVideoWindowSize(v.width, v.height)
+        if (!videoWindowHooked) {
+            videoWindowHooked = true
+            v.addOnLayoutChangeListener { view, l, t, r, b, _, _, _, _ ->
+                if (r - l > 0 && b - t > 0) PlaybackService.setVideoWindowSize(r - l, b - t)
+            }
         }
-        vlcTried = true
-        Toast.makeText(this, R.string.vlc_switching, Toast.LENGTH_SHORT).show()
-        val pos = p.currentPosition
-        p.pause()
-        startActivity(VlcPlayerActivity.intent(this, ArrayList(uris), ArrayList(titles), idx, pos))
-        if (auto) finish()
-        return true
     }
 
     private val playerListener = object : Player.Listener {
@@ -275,7 +286,9 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            if (!vlcTried && error.errorCode in VlcPlayerActivity.FALLBACK_ERRORS && openWithVlc(true)) return
+            // ExoPlayer না পারলে চুপচাপ VLC ইঞ্জিনে বদলে যায়, কোনো মেসেজ ছাড়াই
+            if (error.errorCode in PlaybackService.FALLBACK_ERRORS &&
+                (PlaybackService.usingVlc || PlaybackService.switchToVlc())) return
             Toast.makeText(
                 this@PlayerActivity,
                 getString(R.string.err_play, error.errorCodeName),
@@ -483,6 +496,8 @@ class PlayerActivity : AppCompatActivity() {
         try { startService(Intent(this, PlaybackService::class.java)) } catch (e: Exception) { Dbg.w("PlayerActivity.onControllerReady", e) }
         askBatteryOnce()
         playerView.player = c
+        PlaybackService.engineListener = { rebindVideo() }
+        reportVideoWindow()
         // লোকাল ফাইলে বাফারিং-এর চাকা দেখানো হয় না (ক্ষণিকের লোডও চাকা হয়ে ঝলকাত); শুধু অনলাইন স্ট্রিমে দেখায়
         playerView.setShowBuffering(
             if (uris.any { it.startsWith("http") }) PlayerView.SHOW_BUFFERING_WHEN_PLAYING
@@ -527,6 +542,8 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun loadItems(c: MediaController) {
+        // নতুন তালিকা: আবার ExoPlayer দিয়ে শুরু (সে না পারলে নিজে VLC-তে বদলাবে)
+        PlaybackService.useExo()
         val items = uris.mapIndexed { i, u ->
             val extras = Bundle().apply { putBoolean(META_AUDIO, audioFlags.getOrElse(i) { isAudio }) }
             MediaItem.Builder()
@@ -558,8 +575,7 @@ class PlayerActivity : AppCompatActivity() {
 
     // ভিডিওর শেষে প্লেয়ার নিজে পরেরটায় না গিয়ে থামে, যাতে কার্ড দেখানো যায় (প্লেয়ার একই প্রসেসে ExoPlayer)
     private fun applyPauseAtEnd(on: Boolean) {
-        try { (PlaybackService.current as? androidx.media3.exoplayer.ExoPlayer)?.pauseAtEndOfMediaItems = on }
-        catch (e: Exception) { Dbg.w("PlayerActivity.applyPauseAtEnd", e) }
+        PlaybackService.setPauseAtEnd(on)
     }
 
     private fun showEndCard() {
@@ -686,6 +702,7 @@ class PlayerActivity : AppCompatActivity() {
                 PlaybackService.ensureForeground()
             }
         }
+        PlaybackService.engineListener = null
         if (::playerView.isInitialized) playerView.player = null
         player = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -1608,7 +1625,7 @@ class PlayerActivity : AppCompatActivity() {
                 hidePanel(); player?.let { PlayerDialogs.queue(this, it) }
             },
             Cell(R.drawable.ic_play_circle, R.string.vlc_engine) {
-                hidePanel(); openWithVlc(false)
+                hidePanel(); openWithVlc()
             }
         ))
 
