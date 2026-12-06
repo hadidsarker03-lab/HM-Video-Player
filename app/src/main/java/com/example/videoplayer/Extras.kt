@@ -46,7 +46,8 @@ object RecycleBin {
                     val base = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                     else MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
                     // ট্র্যাশে থাকা ফাইল চিনতে MediaProvider-কে includeTrashed লাগে, নইলে রিস্টোর/ডিলিট রিকোয়েস্ট ফাইল খুঁজে পায় না
-                    val u = MediaStore.setIncludeTrashed(ContentUris.withAppendedId(base, id))
+                    val u = ContentUris.withAppendedId(base, id).buildUpon()
+                        .appendQueryParameter("includeTrashed", "1").build()
                     out.add(Entry(u, c.getString(1) ?: id.toString(), isVideo))
                 }
             }
