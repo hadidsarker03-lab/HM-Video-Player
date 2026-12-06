@@ -259,7 +259,16 @@ class PlayerActivity : AppCompatActivity() {
         if (!::playerView.isInitialized) return
         playerView.player = null
         playerView.player = c
+        applyShutter()
         reportVideoWindow()
+    }
+
+    // VLC ইঞ্জিনে PlayerView-র কালো পর্দা স্বচ্ছ রাখা: নইলে "প্রথম ফ্রেম" সংকেত না পেলে ছবি ঢাকা থাকে, শুধু শব্দ আসে
+    private fun applyShutter() {
+        if (!::playerView.isInitialized) return
+        playerView.setShutterBackgroundColor(
+            if (PlaybackService.usingVlc) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
+        )
     }
 
     // VLC আউটপুট উইন্ডোর মাপ লাগে: ভিডিও ভিউয়ের সাইজ বদলালেই জানিয়ে দেওয়া
@@ -497,6 +506,7 @@ class PlayerActivity : AppCompatActivity() {
         askBatteryOnce()
         playerView.player = c
         PlaybackService.engineListener = { playerView.post { rebindVideo() } }
+        applyShutter()
         reportVideoWindow()
         // লোকাল ফাইলে বাফারিং-এর চাকা দেখানো হয় না (ক্ষণিকের লোডও চাকা হয়ে ঝলকাত); শুধু অনলাইন স্ট্রিমে দেখায়
         playerView.setShowBuffering(

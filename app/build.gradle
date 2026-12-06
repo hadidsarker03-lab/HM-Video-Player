@@ -17,6 +17,8 @@ android {
         versionName "1.0.${runNo}"
         // libVLC ফলব্যাকের নেটিভ লাইব্রেরি শুধু আসল ফোনের দুই ABI-তে (APK ছোট রাখতে)
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        // অ্যাপে শুধু ইংরেজি ও বাংলা: লাইব্রেরির বাকি ভাষার রিসোর্স বাদ
+        resConfigs "en", "bn"
         // আপডেট চেক করার রিপো: GitHub Actions-এ নিজে থেকে বসে
         buildConfigField "String", "UPDATE_REPO", "\"${System.getenv('GITHUB_REPOSITORY') ?: 'hadidsarker03-Lab/HM-Video-Player'}\""
     }

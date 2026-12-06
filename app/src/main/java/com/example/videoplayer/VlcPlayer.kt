@@ -130,6 +130,8 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
     private var atEnd = false        // আইটেমের শেষে থেমে আছে (pauseAtEnd) বা VLC থেমে গেছে
     private var lastSync = 0L
     private var firstPlay = true
+    // PlayerView-র কালো পর্দা (shutter) শুধু "প্রথম ফ্রেম এসেছে" সংকেতে সরে: VLC নিজে সেটা পাঠায় না, তাই এখানে পাঠাই
+    private var firstFramePending = false
     // বদলানোর সময় ভিডিওর পর্দা (Surface) একটু পরে আসে: VLC-কে ভিডিও আউটপুট ছাড়া চালু করলে শুধু শব্দ আসে,
     // তাই পর্দা না আসা পর্যন্ত (সর্বোচ্চ ১.৫ সেকেন্ড) চালু করা আটকে রাখা হয়
     private var awaitSurface = true
@@ -180,6 +182,7 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
             if (visibleWidth > 0 && visibleHeight > 0) {
                 val w = if (sarNum > 0 && sarDen > 0) (visibleWidth.toLong() * sarNum / sarDen).toInt() else visibleWidth
                 videoSize = VideoSize(w.coerceAtLeast(1), visibleHeight)
+                firstFramePending = true
                 rebuildTracks()
                 invalidateState()
             }
@@ -238,7 +241,10 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
         }
         // তালিকা ফাঁকা থাকলে শুধু IDLE/ENDED চলে; ত্রুটি শুধু IDLE-এ
         val ps = if (entries.isEmpty() && state != Player.STATE_ENDED) Player.STATE_IDLE else state
+        val newFrame = firstFramePending && ps != Player.STATE_IDLE
+        if (newFrame) firstFramePending = false
         val b = State.Builder()
+            .setNewlyRenderedFirstFrame(newFrame)
             .setAvailableCommands(COMMANDS)
             .setPlayWhenReady(playWhenReady, pwrReason)
             .setPlaybackState(ps)
@@ -699,6 +705,19 @@ class VlcPlayer(private val app: Context, private val lib: LibVLC) :
                         state = st
                         invalidateState()
                     }
+                }
+            }
+            MediaPlayer.Event.Vout -> {
+                if (ev.voutCount > 0) {
+                    if (videoSize == VideoSize.UNKNOWN) {
+                        try {
+                            val vt = player.getCurrentVideoTrack()
+                            if (vt != null && vt.width > 0 && vt.height > 0) videoSize = VideoSize(vt.width, vt.height)
+                        } catch (e: Throwable) { Dbg.w("VlcPlayer.vout", e) }
+                    }
+                    firstFramePending = true
+                    rebuildTracks()
+                    invalidateState()
                 }
             }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESDeleted, MediaPlayer.Event.ESSelected -> {
