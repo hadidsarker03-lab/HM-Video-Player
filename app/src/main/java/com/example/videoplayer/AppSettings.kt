@@ -137,6 +137,12 @@ object AppSettings {
     fun textColorUsable(c: Context, color: Int): Boolean =
         androidx.core.graphics.ColorUtils.calculateContrast(color or 0xFF000000.toInt(), effectiveBg(c)) >= 2.5
 
+    fun autoTint(c: Context): Boolean = prefs(c).getBoolean("auto_tint", true)
+
+    fun setAutoTint(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean("auto_tint", on).apply()
+    }
+
     fun applyTheme(act: android.app.Activity) {
         act.setTheme(themeRes(act))
         // ওয়ালপেপার থিম বাছা থাকলে: সব বক্স স্বচ্ছ + ছবির উজ্জ্বলতা অনুযায়ী লেখার রং (আগে বসে)
@@ -144,6 +150,14 @@ object AppSettings {
             act.theme.applyStyle(R.style.WallpaperOverlay, true)
             val light = Backgrounds.isLight(act, Backgrounds.selected(act))
             act.theme.applyStyle(if (light) R.style.WallpaperTextOnLight else R.style.WallpaperTextOnDark, true)
+        }
+        // ওয়ালপেপারের প্রধান রং অনুযায়ী লেখা/আইকন/অ্যাকসেন্টের রং আপনা-আপনি বদলানো (ডিফল্ট: চালু)
+        if (!fur(act) && !glass(act) && Backgrounds.hasWallpaper(act) && act !is PlayerActivity &&
+            autoTint(act) && textIndex(act) == 0
+        ) {
+            val key = Backgrounds.selected(act)
+            val hue = Backgrounds.dominantHue(act, key)
+            if (hue >= 0) act.theme.applyStyle(WallpaperTints.style(hue, Backgrounds.isLight(act, key)), true)
         }
         // ইউজারের বাছা টেক্সট রং সবার শেষে (এটাই জেতে)
         // পড়া যায় না এমন রং (যেমন হালকা থিমে সাদা) বসানো হয় না, থিমের নিজের রংই থাকে

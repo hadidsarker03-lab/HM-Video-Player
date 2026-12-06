@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ওয়ালপেপারের প্রধান রঙ (৩৬টা হিউ) অনুযায়ী লেখা, আইকন ও অ্যাকসেন্টের রং। D = গাঢ় ছবি, L = হালকা ছবি -->
+    <style name="WallpaperTint_0_D">
+        <item name="hmText">#FFF5B8B8</item>
+        <item name="hmTextSecondary">#D9F5B8B8</item>
+        <item name="colorOnSurface">#FFF5B8B8</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8B8</item>
+        <item name="colorPrimary">#FFF65151</item>
+        <item name="colorOnPrimary">#FF290A0A</item>
+    </style>
+    <style name="WallpaperTint_0_L">
+        <item name="hmText">#FF5C0A0A</item>
+        <item name="hmTextSecondary">#B35C0A0A</item>
+        <item name="colorOnSurface">#FF5C0A0A</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A0A</item>
+        <item name="colorPrimary">#FFAA0E0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_1_D">
+        <item name="hmText">#FFF5C2B8</item>
+        <item name="hmTextSecondary">#D9F5C2B8</item>
+        <item name="colorOnSurface">#FFF5C2B8</item>
+        <item name="colorOnSecondaryContainer">#FFF5C2B8</item>
+        <item name="colorPrimary">#FFF66C51</item>
+        <item name="colorOnPrimary">#FF290F0A</item>
+    </style>
+    <style name="WallpaperTint_1_L">
+        <item name="hmText">#FF5C180A</item>
+        <item name="hmTextSecondary">#B35C180A</item>
+        <item name="colorOnSurface">#FF5C180A</item>
+        <item name="colorOnSecondaryContainer">#FF5C180A</item>
+        <item name="colorPrimary">#FFAA280E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_2_D">
+        <item name="hmText">#FFF5CCB8</item>
+        <item name="hmTextSecondary">#D9F5CCB8</item>
+        <item name="colorOnSurface">#FFF5CCB8</item>
+        <item name="colorOnSecondaryContainer">#FFF5CCB8</item>
+        <item name="colorPrimary">#FFF68851</item>
+        <item name="colorOnPrimary">#FF29140A</item>
+    </style>
+    <style name="WallpaperTint_2_L">
+        <item name="hmText">#FF5C250A</item>
+        <item name="hmTextSecondary">#B35C250A</item>
+        <item name="colorOnSurface">#FF5C250A</item>
+        <item name="colorOnSecondaryContainer">#FF5C250A</item>
+        <item name="colorPrimary">#FFAA420E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_3_D">
+        <item name="hmText">#FFF5D6B8</item>
+        <item name="hmTextSecondary">#D9F5D6B8</item>
+        <item name="colorOnSurface">#FFF5D6B8</item>
+        <item name="colorOnSecondaryContainer">#FFF5D6B8</item>
+        <item name="colorPrimary">#FFF6A351</item>
+        <item name="colorOnPrimary">#FF291A0A</item>
+    </style>
+    <style name="WallpaperTint_3_L">
+        <item name="hmText">#FF5C330A</item>
+        <item name="hmTextSecondary">#B35C330A</item>
+        <item name="colorOnSurface">#FF5C330A</item>
+        <item name="colorOnSecondaryContainer">#FF5C330A</item>
+        <item name="colorPrimary">#FFAA5C0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_4_D">
+        <item name="hmText">#FFF5E0B8</item>
+        <item name="hmTextSecondary">#D9F5E0B8</item>
+        <item name="colorOnSurface">#FFF5E0B8</item>
+        <item name="colorOnSecondaryContainer">#FFF5E0B8</item>
+        <item name="colorPrimary">#FFF6BF51</item>
+        <item name="colorOnPrimary">#FF291F0A</item>
+    </style>
+    <style name="WallpaperTint_4_L">
+        <item name="hmText">#FF5C410A</item>
+        <item name="hmTextSecondary">#B35C410A</item>
+        <item name="colorOnSurface">#FF5C410A</item>
+        <item name="colorOnSecondaryContainer">#FF5C410A</item>
+        <item name="colorPrimary">#FFAA760E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_5_D">
+        <item name="hmText">#FFF5EBB8</item>
+        <item name="hmTextSecondary">#D9F5EBB8</item>
+        <item name="colorOnSurface">#FFF5EBB8</item>
+        <item name="colorOnSecondaryContainer">#FFF5EBB8</item>
+        <item name="colorPrimary">#FFF6DA51</item>
+        <item name="colorOnPrimary">#FF29240A</item>
+    </style>
+    <style name="WallpaperTint_5_L">
+        <item name="hmText">#FF5C4E0A</item>
+        <item name="hmTextSecondary">#B35C4E0A</item>
+        <item name="colorOnSurface">#FF5C4E0A</item>
+        <item name="colorOnSecondaryContainer">#FF5C4E0A</item>
+        <item name="colorPrimary">#FFAA900E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_6_D">
+        <item name="hmText">#FFF5F5B8</item>
+        <item name="hmTextSecondary">#D9F5F5B8</item>
+        <item name="colorOnSurface">#FFF5F5B8</item>
+        <item name="colorOnSecondaryContainer">#FFF5F5B8</item>
+        <item name="colorPrimary">#FFF6F651</item>
+        <item name="colorOnPrimary">#FF29290A</item>
+    </style>
+    <style name="WallpaperTint_6_L">
+        <item name="hmText">#FF5C5C0A</item>
+        <item name="hmTextSecondary">#B35C5C0A</item>
+        <item name="colorOnSurface">#FF5C5C0A</item>
+        <item name="colorOnSecondaryContainer">#FF5C5C0A</item>
+        <item name="colorPrimary">#FFAAAA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_7_D">
+        <item name="hmText">#FFEBF5B8</item>
+        <item name="hmTextSecondary">#D9EBF5B8</item>
+        <item name="colorOnSurface">#FFEBF5B8</item>
+        <item name="colorOnSecondaryContainer">#FFEBF5B8</item>
+        <item name="colorPrimary">#FFDAF651</item>
+        <item name="colorOnPrimary">#FF24290A</item>
+    </style>
+    <style name="WallpaperTint_7_L">
+        <item name="hmText">#FF4E5C0A</item>
+        <item name="hmTextSecondary">#B34E5C0A</item>
+        <item name="colorOnSurface">#FF4E5C0A</item>
+        <item name="colorOnSecondaryContainer">#FF4E5C0A</item>
+        <item name="colorPrimary">#FF90AA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_8_D">
+        <item name="hmText">#FFE0F5B8</item>
+        <item name="hmTextSecondary">#D9E0F5B8</item>
+        <item name="colorOnSurface">#FFE0F5B8</item>
+        <item name="colorOnSecondaryContainer">#FFE0F5B8</item>
+        <item name="colorPrimary">#FFBFF651</item>
+        <item name="colorOnPrimary">#FF1F290A</item>
+    </style>
+    <style name="WallpaperTint_8_L">
+        <item name="hmText">#FF415C0A</item>
+        <item name="hmTextSecondary">#B3415C0A</item>
+        <item name="colorOnSurface">#FF415C0A</item>
+        <item name="colorOnSecondaryContainer">#FF415C0A</item>
+        <item name="colorPrimary">#FF76AA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_9_D">
+        <item name="hmText">#FFD6F5B8</item>
+        <item name="hmTextSecondary">#D9D6F5B8</item>
+        <item name="colorOnSurface">#FFD6F5B8</item>
+        <item name="colorOnSecondaryContainer">#FFD6F5B8</item>
+        <item name="colorPrimary">#FFA3F651</item>
+        <item name="colorOnPrimary">#FF1A290A</item>
+    </style>
+    <style name="WallpaperTint_9_L">
+        <item name="hmText">#FF335C0A</item>
+        <item name="hmTextSecondary">#B3335C0A</item>
+        <item name="colorOnSurface">#FF335C0A</item>
+        <item name="colorOnSecondaryContainer">#FF335C0A</item>
+        <item name="colorPrimary">#FF5CAA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_10_D">
+        <item name="hmText">#FFCCF5B8</item>
+        <item name="hmTextSecondary">#D9CCF5B8</item>
+        <item name="colorOnSurface">#FFCCF5B8</item>
+        <item name="colorOnSecondaryContainer">#FFCCF5B8</item>
+        <item name="colorPrimary">#FF88F651</item>
+        <item name="colorOnPrimary">#FF14290A</item>
+    </style>
+    <style name="WallpaperTint_10_L">
+        <item name="hmText">#FF255C0A</item>
+        <item name="hmTextSecondary">#B3255C0A</item>
+        <item name="colorOnSurface">#FF255C0A</item>
+        <item name="colorOnSecondaryContainer">#FF255C0A</item>
+        <item name="colorPrimary">#FF42AA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_11_D">
+        <item name="hmText">#FFC2F5B8</item>
+        <item name="hmTextSecondary">#D9C2F5B8</item>
+        <item name="colorOnSurface">#FFC2F5B8</item>
+        <item name="colorOnSecondaryContainer">#FFC2F5B8</item>
+        <item name="colorPrimary">#FF6CF651</item>
+        <item name="colorOnPrimary">#FF0F290A</item>
+    </style>
+    <style name="WallpaperTint_11_L">
+        <item name="hmText">#FF185C0A</item>
+        <item name="hmTextSecondary">#B3185C0A</item>
+        <item name="colorOnSurface">#FF185C0A</item>
+        <item name="colorOnSecondaryContainer">#FF185C0A</item>
+        <item name="colorPrimary">#FF28AA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_12_D">
+        <item name="hmText">#FFB8F5B8</item>
+        <item name="hmTextSecondary">#D9B8F5B8</item>
+        <item name="colorOnSurface">#FFB8F5B8</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5B8</item>
+        <item name="colorPrimary">#FF51F651</item>
+        <item name="colorOnPrimary">#FF0A290A</item>
+    </style>
+    <style name="WallpaperTint_12_L">
+        <item name="hmText">#FF0A5C0A</item>
+        <item name="hmTextSecondary">#B30A5C0A</item>
+        <item name="colorOnSurface">#FF0A5C0A</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C0A</item>
+        <item name="colorPrimary">#FF0EAA0E</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_13_D">
+        <item name="hmText">#FFB8F5C2</item>
+        <item name="hmTextSecondary">#D9B8F5C2</item>
+        <item name="colorOnSurface">#FFB8F5C2</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5C2</item>
+        <item name="colorPrimary">#FF51F66C</item>
+        <item name="colorOnPrimary">#FF0A290F</item>
+    </style>
+    <style name="WallpaperTint_13_L">
+        <item name="hmText">#FF0A5C18</item>
+        <item name="hmTextSecondary">#B30A5C18</item>
+        <item name="colorOnSurface">#FF0A5C18</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C18</item>
+        <item name="colorPrimary">#FF0EAA28</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_14_D">
+        <item name="hmText">#FFB8F5CC</item>
+        <item name="hmTextSecondary">#D9B8F5CC</item>
+        <item name="colorOnSurface">#FFB8F5CC</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5CC</item>
+        <item name="colorPrimary">#FF51F688</item>
+        <item name="colorOnPrimary">#FF0A2914</item>
+    </style>
+    <style name="WallpaperTint_14_L">
+        <item name="hmText">#FF0A5C25</item>
+        <item name="hmTextSecondary">#B30A5C25</item>
+        <item name="colorOnSurface">#FF0A5C25</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C25</item>
+        <item name="colorPrimary">#FF0EAA42</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_15_D">
+        <item name="hmText">#FFB8F5D6</item>
+        <item name="hmTextSecondary">#D9B8F5D6</item>
+        <item name="colorOnSurface">#FFB8F5D6</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5D6</item>
+        <item name="colorPrimary">#FF51F6A3</item>
+        <item name="colorOnPrimary">#FF0A291A</item>
+    </style>
+    <style name="WallpaperTint_15_L">
+        <item name="hmText">#FF0A5C33</item>
+        <item name="hmTextSecondary">#B30A5C33</item>
+        <item name="colorOnSurface">#FF0A5C33</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C33</item>
+        <item name="colorPrimary">#FF0EAA5C</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_16_D">
+        <item name="hmText">#FFB8F5E0</item>
+        <item name="hmTextSecondary">#D9B8F5E0</item>
+        <item name="colorOnSurface">#FFB8F5E0</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5E0</item>
+        <item name="colorPrimary">#FF51F6BF</item>
+        <item name="colorOnPrimary">#FF0A291F</item>
+    </style>
+    <style name="WallpaperTint_16_L">
+        <item name="hmText">#FF0A5C41</item>
+        <item name="hmTextSecondary">#B30A5C41</item>
+        <item name="colorOnSurface">#FF0A5C41</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C41</item>
+        <item name="colorPrimary">#FF0EAA76</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_17_D">
+        <item name="hmText">#FFB8F5EB</item>
+        <item name="hmTextSecondary">#D9B8F5EB</item>
+        <item name="colorOnSurface">#FFB8F5EB</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5EB</item>
+        <item name="colorPrimary">#FF51F6DA</item>
+        <item name="colorOnPrimary">#FF0A2924</item>
+    </style>
+    <style name="WallpaperTint_17_L">
+        <item name="hmText">#FF0A5C4E</item>
+        <item name="hmTextSecondary">#B30A5C4E</item>
+        <item name="colorOnSurface">#FF0A5C4E</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C4E</item>
+        <item name="colorPrimary">#FF0EAA90</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_18_D">
+        <item name="hmText">#FFB8F5F5</item>
+        <item name="hmTextSecondary">#D9B8F5F5</item>
+        <item name="colorOnSurface">#FFB8F5F5</item>
+        <item name="colorOnSecondaryContainer">#FFB8F5F5</item>
+        <item name="colorPrimary">#FF51F6F6</item>
+        <item name="colorOnPrimary">#FF0A2929</item>
+    </style>
+    <style name="WallpaperTint_18_L">
+        <item name="hmText">#FF0A5C5C</item>
+        <item name="hmTextSecondary">#B30A5C5C</item>
+        <item name="colorOnSurface">#FF0A5C5C</item>
+        <item name="colorOnSecondaryContainer">#FF0A5C5C</item>
+        <item name="colorPrimary">#FF0EAAAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_19_D">
+        <item name="hmText">#FFB8EBF5</item>
+        <item name="hmTextSecondary">#D9B8EBF5</item>
+        <item name="colorOnSurface">#FFB8EBF5</item>
+        <item name="colorOnSecondaryContainer">#FFB8EBF5</item>
+        <item name="colorPrimary">#FF51DAF6</item>
+        <item name="colorOnPrimary">#FF0A2429</item>
+    </style>
+    <style name="WallpaperTint_19_L">
+        <item name="hmText">#FF0A4E5C</item>
+        <item name="hmTextSecondary">#B30A4E5C</item>
+        <item name="colorOnSurface">#FF0A4E5C</item>
+        <item name="colorOnSecondaryContainer">#FF0A4E5C</item>
+        <item name="colorPrimary">#FF0E90AA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_20_D">
+        <item name="hmText">#FFB8E0F5</item>
+        <item name="hmTextSecondary">#D9B8E0F5</item>
+        <item name="colorOnSurface">#FFB8E0F5</item>
+        <item name="colorOnSecondaryContainer">#FFB8E0F5</item>
+        <item name="colorPrimary">#FF51BFF6</item>
+        <item name="colorOnPrimary">#FF0A1F29</item>
+    </style>
+    <style name="WallpaperTint_20_L">
+        <item name="hmText">#FF0A415C</item>
+        <item name="hmTextSecondary">#B30A415C</item>
+        <item name="colorOnSurface">#FF0A415C</item>
+        <item name="colorOnSecondaryContainer">#FF0A415C</item>
+        <item name="colorPrimary">#FF0E76AA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_21_D">
+        <item name="hmText">#FFB8D6F5</item>
+        <item name="hmTextSecondary">#D9B8D6F5</item>
+        <item name="colorOnSurface">#FFB8D6F5</item>
+        <item name="colorOnSecondaryContainer">#FFB8D6F5</item>
+        <item name="colorPrimary">#FF51A3F6</item>
+        <item name="colorOnPrimary">#FF0A1929</item>
+    </style>
+    <style name="WallpaperTint_21_L">
+        <item name="hmText">#FF0A335C</item>
+        <item name="hmTextSecondary">#B30A335C</item>
+        <item name="colorOnSurface">#FF0A335C</item>
+        <item name="colorOnSecondaryContainer">#FF0A335C</item>
+        <item name="colorPrimary">#FF0E5CAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_22_D">
+        <item name="hmText">#FFB8CCF5</item>
+        <item name="hmTextSecondary">#D9B8CCF5</item>
+        <item name="colorOnSurface">#FFB8CCF5</item>
+        <item name="colorOnSecondaryContainer">#FFB8CCF5</item>
+        <item name="colorPrimary">#FF5188F6</item>
+        <item name="colorOnPrimary">#FF0A1429</item>
+    </style>
+    <style name="WallpaperTint_22_L">
+        <item name="hmText">#FF0A255C</item>
+        <item name="hmTextSecondary">#B30A255C</item>
+        <item name="colorOnSurface">#FF0A255C</item>
+        <item name="colorOnSecondaryContainer">#FF0A255C</item>
+        <item name="colorPrimary">#FF0E42AA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_23_D">
+        <item name="hmText">#FFB8C2F5</item>
+        <item name="hmTextSecondary">#D9B8C2F5</item>
+        <item name="colorOnSurface">#FFB8C2F5</item>
+        <item name="colorOnSecondaryContainer">#FFB8C2F5</item>
+        <item name="colorPrimary">#FF516CF6</item>
+        <item name="colorOnPrimary">#FF0A0F29</item>
+    </style>
+    <style name="WallpaperTint_23_L">
+        <item name="hmText">#FF0A185C</item>
+        <item name="hmTextSecondary">#B30A185C</item>
+        <item name="colorOnSurface">#FF0A185C</item>
+        <item name="colorOnSecondaryContainer">#FF0A185C</item>
+        <item name="colorPrimary">#FF0E28AA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_24_D">
+        <item name="hmText">#FFB8B8F5</item>
+        <item name="hmTextSecondary">#D9B8B8F5</item>
+        <item name="colorOnSurface">#FFB8B8F5</item>
+        <item name="colorOnSecondaryContainer">#FFB8B8F5</item>
+        <item name="colorPrimary">#FF5151F6</item>
+        <item name="colorOnPrimary">#FF0A0A29</item>
+    </style>
+    <style name="WallpaperTint_24_L">
+        <item name="hmText">#FF0A0A5C</item>
+        <item name="hmTextSecondary">#B30A0A5C</item>
+        <item name="colorOnSurface">#FF0A0A5C</item>
+        <item name="colorOnSecondaryContainer">#FF0A0A5C</item>
+        <item name="colorPrimary">#FF0E0EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_25_D">
+        <item name="hmText">#FFC2B8F5</item>
+        <item name="hmTextSecondary">#D9C2B8F5</item>
+        <item name="colorOnSurface">#FFC2B8F5</item>
+        <item name="colorOnSecondaryContainer">#FFC2B8F5</item>
+        <item name="colorPrimary">#FF6C51F6</item>
+        <item name="colorOnPrimary">#FF0F0A29</item>
+    </style>
+    <style name="WallpaperTint_25_L">
+        <item name="hmText">#FF180A5C</item>
+        <item name="hmTextSecondary">#B3180A5C</item>
+        <item name="colorOnSurface">#FF180A5C</item>
+        <item name="colorOnSecondaryContainer">#FF180A5C</item>
+        <item name="colorPrimary">#FF280EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_26_D">
+        <item name="hmText">#FFCCB8F5</item>
+        <item name="hmTextSecondary">#D9CCB8F5</item>
+        <item name="colorOnSurface">#FFCCB8F5</item>
+        <item name="colorOnSecondaryContainer">#FFCCB8F5</item>
+        <item name="colorPrimary">#FF8851F6</item>
+        <item name="colorOnPrimary">#FF140A29</item>
+    </style>
+    <style name="WallpaperTint_26_L">
+        <item name="hmText">#FF250A5C</item>
+        <item name="hmTextSecondary">#B3250A5C</item>
+        <item name="colorOnSurface">#FF250A5C</item>
+        <item name="colorOnSecondaryContainer">#FF250A5C</item>
+        <item name="colorPrimary">#FF420EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_27_D">
+        <item name="hmText">#FFD6B8F5</item>
+        <item name="hmTextSecondary">#D9D6B8F5</item>
+        <item name="colorOnSurface">#FFD6B8F5</item>
+        <item name="colorOnSecondaryContainer">#FFD6B8F5</item>
+        <item name="colorPrimary">#FFA351F6</item>
+        <item name="colorOnPrimary">#FF190A29</item>
+    </style>
+    <style name="WallpaperTint_27_L">
+        <item name="hmText">#FF330A5C</item>
+        <item name="hmTextSecondary">#B3330A5C</item>
+        <item name="colorOnSurface">#FF330A5C</item>
+        <item name="colorOnSecondaryContainer">#FF330A5C</item>
+        <item name="colorPrimary">#FF5C0EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_28_D">
+        <item name="hmText">#FFE0B8F5</item>
+        <item name="hmTextSecondary">#D9E0B8F5</item>
+        <item name="colorOnSurface">#FFE0B8F5</item>
+        <item name="colorOnSecondaryContainer">#FFE0B8F5</item>
+        <item name="colorPrimary">#FFBF51F6</item>
+        <item name="colorOnPrimary">#FF1F0A29</item>
+    </style>
+    <style name="WallpaperTint_28_L">
+        <item name="hmText">#FF410A5C</item>
+        <item name="hmTextSecondary">#B3410A5C</item>
+        <item name="colorOnSurface">#FF410A5C</item>
+        <item name="colorOnSecondaryContainer">#FF410A5C</item>
+        <item name="colorPrimary">#FF760EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_29_D">
+        <item name="hmText">#FFEBB8F5</item>
+        <item name="hmTextSecondary">#D9EBB8F5</item>
+        <item name="colorOnSurface">#FFEBB8F5</item>
+        <item name="colorOnSecondaryContainer">#FFEBB8F5</item>
+        <item name="colorPrimary">#FFDA51F6</item>
+        <item name="colorOnPrimary">#FF240A29</item>
+    </style>
+    <style name="WallpaperTint_29_L">
+        <item name="hmText">#FF4E0A5C</item>
+        <item name="hmTextSecondary">#B34E0A5C</item>
+        <item name="colorOnSurface">#FF4E0A5C</item>
+        <item name="colorOnSecondaryContainer">#FF4E0A5C</item>
+        <item name="colorPrimary">#FF900EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_30_D">
+        <item name="hmText">#FFF5B8F5</item>
+        <item name="hmTextSecondary">#D9F5B8F5</item>
+        <item name="colorOnSurface">#FFF5B8F5</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8F5</item>
+        <item name="colorPrimary">#FFF651F6</item>
+        <item name="colorOnPrimary">#FF290A29</item>
+    </style>
+    <style name="WallpaperTint_30_L">
+        <item name="hmText">#FF5C0A5C</item>
+        <item name="hmTextSecondary">#B35C0A5C</item>
+        <item name="colorOnSurface">#FF5C0A5C</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A5C</item>
+        <item name="colorPrimary">#FFAA0EAA</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_31_D">
+        <item name="hmText">#FFF5B8EB</item>
+        <item name="hmTextSecondary">#D9F5B8EB</item>
+        <item name="colorOnSurface">#FFF5B8EB</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8EB</item>
+        <item name="colorPrimary">#FFF651DA</item>
+        <item name="colorOnPrimary">#FF290A24</item>
+    </style>
+    <style name="WallpaperTint_31_L">
+        <item name="hmText">#FF5C0A4E</item>
+        <item name="hmTextSecondary">#B35C0A4E</item>
+        <item name="colorOnSurface">#FF5C0A4E</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A4E</item>
+        <item name="colorPrimary">#FFAA0E90</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_32_D">
+        <item name="hmText">#FFF5B8E0</item>
+        <item name="hmTextSecondary">#D9F5B8E0</item>
+        <item name="colorOnSurface">#FFF5B8E0</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8E0</item>
+        <item name="colorPrimary">#FFF651BF</item>
+        <item name="colorOnPrimary">#FF290A1F</item>
+    </style>
+    <style name="WallpaperTint_32_L">
+        <item name="hmText">#FF5C0A41</item>
+        <item name="hmTextSecondary">#B35C0A41</item>
+        <item name="colorOnSurface">#FF5C0A41</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A41</item>
+        <item name="colorPrimary">#FFAA0E76</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_33_D">
+        <item name="hmText">#FFF5B8D6</item>
+        <item name="hmTextSecondary">#D9F5B8D6</item>
+        <item name="colorOnSurface">#FFF5B8D6</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8D6</item>
+        <item name="colorPrimary">#FFF651A3</item>
+        <item name="colorOnPrimary">#FF290A1A</item>
+    </style>
+    <style name="WallpaperTint_33_L">
+        <item name="hmText">#FF5C0A33</item>
+        <item name="hmTextSecondary">#B35C0A33</item>
+        <item name="colorOnSurface">#FF5C0A33</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A33</item>
+        <item name="colorPrimary">#FFAA0E5C</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_34_D">
+        <item name="hmText">#FFF5B8CC</item>
+        <item name="hmTextSecondary">#D9F5B8CC</item>
+        <item name="colorOnSurface">#FFF5B8CC</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8CC</item>
+        <item name="colorPrimary">#FFF65188</item>
+        <item name="colorOnPrimary">#FF290A14</item>
+    </style>
+    <style name="WallpaperTint_34_L">
+        <item name="hmText">#FF5C0A25</item>
+        <item name="hmTextSecondary">#B35C0A25</item>
+        <item name="colorOnSurface">#FF5C0A25</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A25</item>
+        <item name="colorPrimary">#FFAA0E42</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+    <style name="WallpaperTint_35_D">
+        <item name="hmText">#FFF5B8C2</item>
+        <item name="hmTextSecondary">#D9F5B8C2</item>
+        <item name="colorOnSurface">#FFF5B8C2</item>
+        <item name="colorOnSecondaryContainer">#FFF5B8C2</item>
+        <item name="colorPrimary">#FFF6516C</item>
+        <item name="colorOnPrimary">#FF290A0F</item>
+    </style>
+    <style name="WallpaperTint_35_L">
+        <item name="hmText">#FF5C0A18</item>
+        <item name="hmTextSecondary">#B35C0A18</item>
+        <item name="colorOnSurface">#FF5C0A18</item>
+        <item name="colorOnSecondaryContainer">#FF5C0A18</item>
+        <item name="colorPrimary">#FFAA0E28</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+    </style>
+</resources>

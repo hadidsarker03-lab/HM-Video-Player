@@ -180,6 +180,18 @@ class ThemeActivity : AppCompatActivity() {
             ctitle.setPadding(dp(20), dp(16), dp(20), dp(6))
             root.addView(ctitle)
 
+            // ওয়ালপেপারের প্রধান রং থেকে লেখা, আইকন ও অ্যাকসেন্টের রং অটো বদলানো
+            val autoRow = androidx.appcompat.widget.SwitchCompat(this)
+            autoRow.setText(R.string.auto_tint)
+            autoRow.setTextColor(fg)
+            autoRow.isChecked = AppSettings.autoTint(this)
+            autoRow.setPadding(dp(20), dp(4), dp(20), dp(4))
+            autoRow.setOnCheckedChangeListener { _, on ->
+                AppSettings.setAutoTint(this, on)
+                recreate()
+            }
+            root.addView(autoRow)
+
             val colorScroll = HorizontalScrollView(this)
             colorScroll.isHorizontalScrollBarEnabled = false
             val colorRow = LinearLayout(this)

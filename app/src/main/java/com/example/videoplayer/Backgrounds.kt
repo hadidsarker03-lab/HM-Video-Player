@@ -1,6 +1,7 @@
 package com.example.videoplayer
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -12,6 +13,9 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.TypedValue
 import androidx.core.content.ContextCompat
 import java.io.File
@@ -92,6 +96,83 @@ object Backgrounds {
         val light = n > 0 && sum / n > 150
         synchronized(lightCache) { lightCache[key] = light }
         return light
+    }
+
+    private val hueCache = HashMap<String, Int>()
+
+    // ছবির প্রধান রঙের হিউ-বাকেট (০–৩৫, প্রতিটা ১০°); প্রায় ধূসর/সাদাকালো ছবি হলে -১ (তখন রং বদলায় না)
+    fun dominantHue(ctx: Context, key: String): Int {
+        if (key == NONE) return -1
+        synchronized(hueCache) { hueCache[key]?.let { return it } }
+        val b = thumb(ctx, key) ?: return -1
+        val bins = FloatArray(36)
+        val hsv = FloatArray(3)
+        var n = 0
+        var colored = 0
+        val sx = max(1, b.width / 48)
+        val sy = max(1, b.height / 64)
+        var y = 0
+        while (y < b.height) {
+            var x = 0
+            while (x < b.width) {
+                android.graphics.Color.colorToHSV(b.getPixel(x, y), hsv)
+                n++
+                // খুব ফ্যাকাশে বা খুব কালো পিক্সেল ধরা হয় না; যত উজ্জ্বল ও গাঢ় রং তত বেশি ভোট
+                if (hsv[1] >= 0.18f && hsv[2] >= 0.18f) {
+                    bins[(hsv[0] / 10f).toInt().coerceIn(0, 35)] += hsv[1] * hsv[2]
+                    colored++
+                }
+                x += sx
+            }
+            y += sy
+        }
+        var hue = -1
+        if (n > 0 && colored.toFloat() / n >= 0.08f) {
+            var best = 0f
+            for (i in 0 until 36) {
+                // পাশের বাকেটও আংশিক ধরে মসৃণ করা
+                val sm = bins[(i + 35) % 36] * 0.5f + bins[i] + bins[(i + 1) % 36] * 0.5f
+                if (sm > best) { best = sm; hue = i }
+            }
+        }
+        synchronized(hueCache) { hueCache[key] = hue }
+        return hue
+    }
+
+    // ছবিটা গ্যালারিতে (Pictures/HM Player) আসল JPEG হিসেবে সেভ করে
+    fun saveToGallery(ctx: Context, key: String): Boolean {
+        if (key == NONE) return false
+        return try {
+            val bmp = decode(ctx, key, 4096) ?: return false
+            val base = key.removePrefix("asset:").removePrefix("file:").substringBeforeLast('.')
+            val name = "HM_$base.jpg"
+            if (Build.VERSION.SDK_INT >= 29) {
+                val cv = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, name)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/HM Player")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+                val ok = ctx.contentResolver.openOutputStream(uri)?.use {
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 95, it)
+                } ?: false
+                cv.clear()
+                cv.put(MediaStore.Images.Media.IS_PENDING, 0)
+                ctx.contentResolver.update(uri, cv, null, null)
+                ok
+            } else {
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "HM Player")
+                dir.mkdirs()
+                val f = File(dir, name)
+                f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+                android.media.MediaScannerConnection.scanFile(ctx, arrayOf(f.path), arrayOf("image/jpeg"), null)
+                true
+            }
+        } catch (e: Exception) {
+            Dbg.w("Backgrounds.saveToGallery", e)
+            false
+        }
     }
 
     // থিম বাছার তালিকা: ডিফল্ট (সাধারণ মোডে), অ্যাপের ছবি, নিজের ছবি
@@ -273,6 +354,7 @@ object Backgrounds {
         cacheBmp = null
         thumbCache.remove(key)
         synchronized(lightCache) { lightCache.remove(key) }
+        synchronized(hueCache) { hueCache.remove(key) }
     }
 
     // স্ক্রিনের উইন্ডো ব্যাকগ্রাউন্ড বসায় (সাধারণ ও ট্রান্সপারেন্ট দুই মোডেই, প্লেয়ার বাদে)

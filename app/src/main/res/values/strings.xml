@@ -507,4 +507,7 @@
     <string name="vlc_subs">Subtitles</string>
     <string name="vlc_no_tracks">No tracks available</string>
     <string name="listen_on">Playing in background (audio only)</string>
+    <string name="wp_gallery_saved">Saved to Pictures/HM Player</string>
+    <string name="wp_save_failed">Couldn\'t save the picture</string>
+    <string name="auto_tint">Auto colour from wallpaper (default colour)</string>
 </resources>

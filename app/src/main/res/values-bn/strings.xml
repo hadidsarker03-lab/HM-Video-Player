@@ -507,4 +507,7 @@
     <string name="vlc_subs">সাবটাইটেল</string>
     <string name="vlc_no_tracks">কোনো ট্র্যাক নেই</string>
     <string name="listen_on">ব্যাকগ্রাউন্ডে চলবে (শুধু অডিও)</string>
+    <string name="wp_gallery_saved">ছবি সেভ হয়েছে: Pictures/HM Player</string>
+    <string name="wp_save_failed">ছবি সেভ করা যায়নি</string>
+    <string name="auto_tint">ওয়ালপেপার অনুযায়ী অটো রং (ডিফল্ট রঙে)</string>
 </resources>

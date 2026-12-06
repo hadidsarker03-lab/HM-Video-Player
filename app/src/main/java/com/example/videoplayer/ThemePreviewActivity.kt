@@ -14,6 +14,11 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -32,6 +37,7 @@ class ThemePreviewActivity : AppCompatActivity() {
     private lateinit var useBtn: TextView
     private lateinit var pager: ViewPager2
     private lateinit var delBtn: ImageView
+    private lateinit var saveBtn: ImageView
     private var current = 0
     private var blurLevel = 0
     private lateinit var blurBox: LinearLayout
@@ -98,7 +104,14 @@ class ThemePreviewActivity : AppCompatActivity() {
         delBtn.setPadding(dp(12), dp(12), dp(12), dp(12))
         delBtn.visibility = View.GONE
         delBtn.setOnClickListener { confirmDelete() }
-        top.addView(delBtn, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
+        top.addView(delBtn, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(48) })
+        // যেকোনো ওয়ালপেপার গ্যালারিতে সেভ করার বোতাম (সবার ডানে)
+        saveBtn = ImageView(this)
+        saveBtn.setImageResource(R.drawable.ic_download)
+        saveBtn.setColorFilter(Color.WHITE)
+        saveBtn.setPadding(dp(12), dp(12), dp(12), dp(12))
+        saveBtn.setOnClickListener { saveWallpaper() }
+        top.addView(saveBtn, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
         col.addView(top, LinearLayout.LayoutParams(-1, dp(56)))
 
         // সোয়াইপ করার পেজার (দুই পাশের থিম একটু দেখা যায়)
@@ -193,6 +206,16 @@ class ThemePreviewActivity : AppCompatActivity() {
         outState.putInt("page", current)
     }
 
+    private fun saveWallpaper() {
+        val key = keys.getOrNull(current) ?: return
+        if (key == Backgrounds.NONE) return
+        val app = applicationContext
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) { Backgrounds.saveToGallery(app, key) }
+            Toast.makeText(this@ThemePreviewActivity, if (ok) R.string.wp_gallery_saved else R.string.wp_save_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun confirmDelete() {
         val key = keys.getOrNull(current) ?: return
         if (!key.startsWith("file:")) return
@@ -228,6 +251,7 @@ class ThemePreviewActivity : AppCompatActivity() {
         blurBox.visibility = if (key == Backgrounds.NONE) View.GONE else View.VISIBLE
         titleView.text = Backgrounds.label(this, key)
         delBtn.visibility = if (key.startsWith("file:")) View.VISIBLE else View.GONE
+        saveBtn.visibility = if (key == Backgrounds.NONE) View.GONE else View.VISIBLE
         val inUse = key == Backgrounds.selected(this)
         useBtn.setText(if (inUse) R.string.theme_in_use else R.string.theme_use)
         useBtn.alpha = if (inUse) 0.5f else 1f
