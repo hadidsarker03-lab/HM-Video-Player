@@ -8,17 +8,15 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorsFactory
-import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 
 /** এই এক্সটেনশনের ফাইল ExoPlayer পারে না, তাই FFmpeg ডেমাক্সার নেবে */
 private val EXTRA_EXT = setOf("wmv", "asf", "wma", "rm", "rmvb", "ra", "mxf", "ape", "tta", "wv")
 
 @UnstableApi
 object HMEngine {
-    /** MediaCodec আগে; ফোন না পারলে FFmpeg ডিকোডার */
+    /** এখন সাধারণ ExoPlayer রেন্ডারার (FFmpeg ডিকোডার পরে যোগ হবে) */
     fun renderers(context: Context): DefaultRenderersFactory =
-        NextRenderersFactory(context.applicationContext)
-            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+        DefaultRenderersFactory(context.applicationContext)
 
     /** সাধারণ ফাইল আগের মতো; WMV/RM/MXF/APE... FFmpeg ডেমাক্সারে */
     fun extractors(context: Context): ExtractorsFactory = HMExtractorsFactory(context.applicationContext)

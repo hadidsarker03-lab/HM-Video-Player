@@ -26,7 +26,4 @@ android {
 
 dependencies {
     api "androidx.media3:media3-exoplayer:1.5.1"
-    // FFmpeg অডিও+ভিডিও ডিকোডার (ExoPlayer-এ নেই এমন কোডেকের জন্য)
-    // ভার্সন না মিললে github.com/anilbeesetti/nextlib-এর README থেকে Media3 1.5.1-এর ভার্সন বসান
-    api "io.github.anilbeesetti:nextlib-media3ext:1.5.1-0.9.0"
 }
