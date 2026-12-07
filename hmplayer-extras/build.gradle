@@ -27,4 +27,5 @@ android {
 dependencies {
     api "androidx.media3:media3-exoplayer:1.5.1"
     api "androidx.media3:media3-decoder:1.5.1"
+    implementation "androidx.annotation:annotation:1.8.2"
 }
