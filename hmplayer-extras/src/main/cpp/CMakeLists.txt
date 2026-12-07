@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(hmdemux C)
+set(FF ${CMAKE_SOURCE_DIR}/../../../ffmpeg-out/${ANDROID_ABI})
+add_library(hmdemux SHARED hm_demux.c)
+target_include_directories(hmdemux PRIVATE ${FF}/include)
+target_link_directories(hmdemux PRIVATE ${FF}/lib)
+target_link_libraries(hmdemux avformat avcodec avutil log m z)

@@ -40,7 +40,7 @@ class PlaybackService : MediaSessionService() {
                 if (AppSettings.hwMode(appCtx) == AppSettings.HW_PLUS || hw.isEmpty()) hw + sw else hw
             }
         }
-        val renderers = DefaultRenderersFactory(this)
+        val renderers = com.hm.hmplayer.extras.HMEngine.renderers(this)
             .setMediaCodecSelector(selector)
             .setEnableDecoderFallback(true)
         // লোকাল ফাইলের জন্য: দ্রুত শুরু, আর পেছনের ২০ সেকেন্ড মেমরিতে রাখা (পেছনে সিক করলে আবার লোড হয় না)
@@ -51,7 +51,7 @@ class PlaybackService : MediaSessionService() {
             .build()
         val player = ExoPlayer.Builder(this, renderers)
             .setLoadControl(loadControl)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this), com.hm.hmplayer.extras.HMEngine.extractors(this)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
