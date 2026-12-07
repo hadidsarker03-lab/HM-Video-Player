@@ -11,6 +11,7 @@ mkdir -p "$OUT"; cd "$SRC"
   --disable-everything --disable-programs --disable-doc --disable-debug \
   --disable-avdevice --disable-avfilter --disable-swscale --disable-swresample \
   --disable-network --disable-shared --enable-static --enable-pic --enable-small \
+  --extra-cflags="-fvisibility=hidden" \
   --enable-protocol=file \
   --enable-demuxer=asf,rm,mxf,ape,tta,wv \
   --enable-decoder=wmv1,wmv2,wmv3,vc1,rv10,rv20,rv30,rv40 \
