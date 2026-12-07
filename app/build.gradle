@@ -15,8 +15,6 @@ android {
         def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
         versionCode runNo
         versionName "1.0.${runNo}"
-        // libVLC ফলব্যাকের নেটিভ লাইব্রেরি শুধু আসল ফোনের দুই ABI-তে (APK ছোট রাখতে)
-        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
         // অ্যাপে শুধু ইংরেজি ও বাংলা: লাইব্রেরির বাকি ভাষার রিসোর্স বাদ
         resConfigs "en", "bn"
         // আপডেট চেক করার রিপো: GitHub Actions-এ নিজে থেকে বসে
@@ -25,6 +23,16 @@ android {
 
     buildFeatures {
         buildConfig true
+    }
+
+    // arm64 ও 32-বিট (armeabi-v7a) আলাদা APK: প্রতিটি প্রায় অর্ধেক সাইজের
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk false
+        }
     }
 
     // স্থায়ী সাইনিং কী: GitHub Secrets থেকে আসে (না থাকলে ডিবাগ কী দিয়ে সাইন হয়)

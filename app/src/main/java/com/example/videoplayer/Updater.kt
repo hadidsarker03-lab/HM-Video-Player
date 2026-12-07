@@ -64,16 +64,34 @@ object Updater {
             val tag = j.optString("tag_name")
             val code = Regex("(\\d+)\\D*$").find(tag)?.groupValues?.get(1)?.toIntOrNull() ?: return null
             val body = j.optString("body")
-            val sha = Regex("SHA256:\\s*([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase() ?: return null
             val assets = j.optJSONArray("assets") ?: return null
             var url: String? = null
-            for (i in 0 until assets.length()) {
-                val a = assets.getJSONObject(i)
-                if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); break }
+            var sha: String? = null
+            // ফোনের ABI-র সাথে মেলে এমন APK (যেমন HM-player-arm64-v8a.apk) ও তার SHA256
+            for (abi in Build.SUPPORTED_ABIS) {
+                for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    val n = a.optString("name")
+                    if (n.endsWith(".apk") && n.contains(abi)) {
+                        val s = Regex("SHA256-" + Regex.escape(abi) + ":\\s*([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase()
+                        if (s != null) { url = a.optString("browser_download_url"); sha = s }
+                        break
+                    }
+                }
+                if (url != null) break
             }
+            // পুরনো Release (একটাই APK): আগের নিয়ম
+            if (url == null) {
+                sha = Regex("SHA256:\\s*([0-9a-fA-F]{64})").find(body)?.groupValues?.get(1)?.lowercase()
+                for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); break }
+                }
+            }
+            if (sha == null) return null
             // শুধু নিজের রিপোর Release থেকেই ডাউনলোড
             if (url == null || !url.startsWith("https://github.com/$repo/releases/download/")) return null
-            val notes = body.lines().filterNot { it.startsWith("SHA256:") }.joinToString("\n").trim().take(400)
+            val notes = body.lines().filterNot { it.startsWith("SHA256") }.joinToString("\n").trim().take(400)
             return Info(code, tag.removePrefix("v"), url, sha, notes)
         }
     }
