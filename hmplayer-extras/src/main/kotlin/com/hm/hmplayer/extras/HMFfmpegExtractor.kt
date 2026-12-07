@@ -5,14 +5,17 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.ParsableByteArray
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.*
 import java.nio.ByteBuffer
 
 /**
- * FFmpeg ডেমাক্সার দিয়ে ফাইল পড়ে ExoPlayer-কে প্যাকেট দেয়।
- * file:// এবং content:// দুটোই চলে (content হলে ফাইল ডেস্ক্রিপ্টর দিয়ে খোলে)।
+ * FFmpeg ডেমাক্সার দিয়ে ফাইল পড়ে ExoPlayer-কে ডেটা দেয়।
+ * ভিডিও: সংকুচিত প্যাকেট (ডিকোড করে HMVideoRenderer বা MediaCodec)।
+ * অডিও: aac/mp3 ছাড়া সবকিছু FFmpeg এখানেই PCM-এ ডিকোড করে।
+ * file:// এবং content:// দুটোই চলে।
  */
 @UnstableApi
 internal class HMFfmpegExtractor(private val ctx: Context, private val uri: Uri) : Extractor {
@@ -44,18 +47,29 @@ internal class HMFfmpegExtractor(private val ctx: Context, private val uri: Uri)
             when (info[0].toInt()) {
                 0 -> {
                     type = C.TRACK_TYPE_AUDIO
-                    b.setSampleMimeType(CodecMap.audio[name] ?: continue)
-                        .setSampleRate(info[3].toInt()).setChannelCount(info[4].toInt())
+                    val pass = CodecMap.audioPassthrough[name]
+                    if (pass != null) {
+                        b.setSampleMimeType(pass).setSampleRate(info[3].toInt()).setChannelCount(info[4].toInt())
+                        if (extra.isNotEmpty()) b.setInitializationData(listOf(extra))
+                    } else {
+                        // FFmpeg ডিকোড করে 16-বিট PCM দেবে
+                        if (!HMDemuxer.nOpenDecoder(handle, i)) continue
+                        val di = HMDemuxer.nDecoderInfo(handle, i)
+                        if (di[0] <= 0 || di[1] <= 0) continue
+                        b.setSampleMimeType(MimeTypes.AUDIO_RAW).setPcmEncoding(C.ENCODING_PCM_16BIT)
+                            .setSampleRate(di[0].toInt()).setChannelCount(di[1].toInt())
+                    }
                 }
                 1 -> {
                     type = C.TRACK_TYPE_VIDEO
-                    b.setSampleMimeType(CodecMap.video[name] ?: continue)
-                        .setWidth(info[1].toInt()).setHeight(info[2].toInt())
+                    val mime = CodecMap.video[name] ?: continue
+                    b.setSampleMimeType(mime).setWidth(info[1].toInt()).setHeight(info[2].toInt())
+                    if (HMVideoNative.isFfmpegVideoMime(mime)) b.setCodecs(name) // FFmpeg ডিকোডারের নাম
+                    if (extra.isNotEmpty()) b.setInitializationData(listOf(extra))
                 }
                 else -> continue
             }
             if (info[5] > 0) b.setAverageBitrate(info[5].toInt())
-            if (extra.isNotEmpty()) b.setInitializationData(listOf(extra))
             tracks[i] = output.track(i, type).also { it.format(b.build()) }
         }
         output.endTracks()
@@ -73,7 +87,7 @@ internal class HMFfmpegExtractor(private val ctx: Context, private val uri: Uri)
         val r = HMDemuxer.nRead(handle, buf) ?: return Extractor.RESULT_END_OF_INPUT
         val size = r[3].toInt()
         val track = tracks[r[0].toInt()] ?: return Extractor.RESULT_CONTINUE // অচেনা স্ট্রিম বাদ
-        if (size > buf.capacity()) return Extractor.RESULT_CONTINUE
+        if (size <= 0 || size > buf.capacity()) return Extractor.RESULT_CONTINUE
         val bytes = ByteArray(size).also { buf.position(0); buf.get(it) }
         track.sampleData(ParsableByteArray(bytes), size)
         track.sampleMetadata(r[1], if (r[2] == 1L) C.BUFFER_FLAG_KEY_FRAME else 0, size, 0, null)

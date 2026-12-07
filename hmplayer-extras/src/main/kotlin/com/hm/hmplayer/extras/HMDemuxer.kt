@@ -12,6 +12,8 @@ internal object HMDemuxer {
     @JvmStatic external fun nStreamInfo(h: Long, i: Int): LongArray
     @JvmStatic external fun nCodecName(h: Long, i: Int): String
     @JvmStatic external fun nExtraData(h: Long, i: Int): ByteArray
+    @JvmStatic external fun nOpenDecoder(h: Long, i: Int): Boolean
+    @JvmStatic external fun nDecoderInfo(h: Long, i: Int): LongArray
     @JvmStatic external fun nRead(h: Long, buf: ByteBuffer): LongArray?
     @JvmStatic external fun nSeek(h: Long, us: Long)
     @JvmStatic external fun nClose(h: Long)

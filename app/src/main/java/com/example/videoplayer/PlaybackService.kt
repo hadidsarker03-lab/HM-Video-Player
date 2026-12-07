@@ -49,7 +49,7 @@ class PlaybackService : MediaSessionService() {
             .setBackBuffer(20_000, true)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-        val player = ExoPlayer.Builder(this, renderers)
+        val player = ExoPlayer.Builder(this, com.hm.hmplayer.extras.HMEngine.wrap(renderers))
             .setLoadControl(loadControl)
             .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this), com.hm.hmplayer.extras.HMEngine.extractors(this)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)

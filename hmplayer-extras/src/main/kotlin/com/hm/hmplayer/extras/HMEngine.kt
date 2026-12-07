@@ -2,9 +2,16 @@ package com.hm.hmplayer.extras
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
 import android.provider.OpenableColumns
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.RenderersFactory
+import androidx.media3.exoplayer.audio.AudioRendererEventListener
+import androidx.media3.exoplayer.metadata.MetadataOutput
+import androidx.media3.exoplayer.text.TextOutput
+import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.Extractor
 import androidx.media3.extractor.ExtractorsFactory
@@ -14,12 +21,35 @@ private val EXTRA_EXT = setOf("wmv", "asf", "wma", "rm", "rmvb", "ra", "mxf", "a
 
 @UnstableApi
 object HMEngine {
-    /** এখন সাধারণ ExoPlayer রেন্ডারার (FFmpeg ডিকোডার পরে যোগ হবে) */
+    /** সাধারণ ExoPlayer রেন্ডারার (কনফিগার করার জন্য) */
     fun renderers(context: Context): DefaultRenderersFactory =
         DefaultRenderersFactory(context.applicationContext)
 
+    /** DefaultRenderersFactory-র সাথে FFmpeg ভিডিও রেন্ডারার জোড়ে (MediaCodec আগে, FFmpeg শেষে) */
+    fun wrap(base: DefaultRenderersFactory): RenderersFactory = HMRenderersFactory(base)
+
     /** সাধারণ ফাইল আগের মতো; WMV/RM/MXF/APE... FFmpeg ডেমাক্সারে */
     fun extractors(context: Context): ExtractorsFactory = HMExtractorsFactory(context.applicationContext)
+}
+
+@UnstableApi
+internal class HMRenderersFactory(private val base: DefaultRenderersFactory) : RenderersFactory {
+    override fun createRenderers(
+        eventHandler: Handler,
+        videoRendererEventListener: VideoRendererEventListener,
+        audioRendererEventListener: AudioRendererEventListener,
+        textRendererOutput: TextOutput,
+        metadataRendererOutput: MetadataOutput,
+    ): Array<Renderer> {
+        val list = base.createRenderers(
+            eventHandler, videoRendererEventListener, audioRendererEventListener,
+            textRendererOutput, metadataRendererOutput,
+        ).toMutableList()
+        if (HMVideoNative.AVAILABLE) {
+            list.add(HMVideoRenderer(5000L, eventHandler, videoRendererEventListener, 50))
+        }
+        return list.toTypedArray()
+    }
 }
 
 @UnstableApi
