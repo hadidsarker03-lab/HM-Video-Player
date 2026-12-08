@@ -22,6 +22,7 @@ public final class HMVideoDecoder
     }
 
     private final long handle;
+    private final String format0;
     private volatile int outputMode = C.VIDEO_OUTPUT_MODE_NONE;
 
     public HMVideoDecoder(Format format) throws HMDecoderException {
@@ -33,6 +34,7 @@ public final class HMVideoDecoder
             throw new HMDecoderException("FFmpeg decoder open failed: " + format.codecs);
         }
         handle = h;
+        format0 = format.codecs + " " + format.width + "x" + format.height;
         setInitialInputBufferSize(1024 * 1024);
     }
 
@@ -62,7 +64,7 @@ public final class HMVideoDecoder
         ByteBuffer data = inputBuffer.data;
         if (data == null) { markSkipped(outputBuffer); return null; }
         int r = HMVideoNative.nDecode(handle, data, data.limit(), inputBuffer.timeUs);
-        if (r < 0) return new HMDecoderException("FFmpeg decode failed");
+        if (r < 0) return new HMDecoderException("FFmpeg decode failed (" + r + ") " + format0);
         if (r == 0) { markSkipped(outputBuffer); return null; }
 
         int w = HMVideoNative.nFrameWidth(handle);
@@ -83,11 +85,7 @@ public final class HMVideoDecoder
 
     /** আউটপুট নেই (ডিকোডারের দেরি): এই বাফার দেখানো হবে না */
     private static void markSkipped(DecoderOutputBuffer out) {
-        try {
-            out.getClass().getField("shouldBeSkipped").setBoolean(out, true);
-        } catch (Throwable t) {
-            out.addFlag(0x80000000); // পুরনো Media3-এর DECODE_ONLY পতাকা
-        }
+        out.shouldBeSkipped = true;
     }
 
     @Override

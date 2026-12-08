@@ -46,7 +46,8 @@ internal class HMRenderersFactory(private val base: DefaultRenderersFactory) : R
             textRendererOutput, metadataRendererOutput,
         ).toMutableList()
         if (HMVideoNative.AVAILABLE) {
-            list.add(HMVideoRenderer(5000L, eventHandler, videoRendererEventListener, 50))
+            // সবার আগে: WMV/VC-1/RealVideo-তে ফোনের MediaCodec-এর বদলে FFmpeg নেবে (অন্য ফরম্যাট আগের মতোই)
+            list.add(0, HMVideoRenderer(5000L, eventHandler, videoRendererEventListener, 50))
         }
         return list.toTypedArray()
     }

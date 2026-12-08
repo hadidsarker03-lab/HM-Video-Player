@@ -256,7 +256,7 @@ class PlayerActivity : AppCompatActivity() {
         override fun onPlayerError(error: PlaybackException) {
             Toast.makeText(
                 this@PlayerActivity,
-                getString(R.string.err_play, error.errorCodeName),
+                getString(R.string.err_play, error.errorCodeName) + (error.message?.let { "\n" + it.take(220) } ?: ""),
                 Toast.LENGTH_LONG
             ).show()
         }
