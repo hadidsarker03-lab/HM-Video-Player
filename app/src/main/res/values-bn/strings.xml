@@ -499,13 +499,6 @@
     <string name="end_replay">আবার চালান</string>
     <string name="end_next">পরের ভিডিও</string>
     <string name="text_color_unreadable">এই রংটা বর্তমান ব্যাকগ্রাউন্ডে পড়া কষ্টকর। ডার্ক মোডে বা অন্য রং চেষ্টা করুন।</string>
-    <string name="vlc_engine">VLC ইঞ্জিনে চালান</string>
-    <string name="vlc_switching">VLC ইঞ্জিনে চালানো হচ্ছে…</string>
-    <string name="vlc_vault">লক করা ফাইল VLC ইঞ্জিনে চালানো যায় না</string>
-    <string name="vlc_err">VLC ইঞ্জিনও এই ফাইল চালাতে পারছে না</string>
-    <string name="vlc_audio">অডিও ট্র্যাক</string>
-    <string name="vlc_subs">সাবটাইটেল</string>
-    <string name="vlc_no_tracks">কোনো ট্র্যাক নেই</string>
     <string name="listen_on">ব্যাকগ্রাউন্ডে চলবে (শুধু অডিও)</string>
     <string name="wp_gallery_saved">ছবি সেভ হয়েছে: Pictures/HM Player</string>
     <string name="wp_save_failed">ছবি সেভ করা যায়নি</string>
