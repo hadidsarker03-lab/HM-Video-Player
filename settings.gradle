@@ -15,4 +15,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "VideoPlayer"
 include ':app'
-include ':hmplayer-extras'

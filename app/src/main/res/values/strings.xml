@@ -499,6 +499,13 @@
     <string name="end_replay">Replay</string>
     <string name="end_next">Next</string>
     <string name="text_color_unreadable">This colour is hard to read on the current background. Try Dark mode or another colour.</string>
+    <string name="vlc_engine">Play with VLC engine</string>
+    <string name="vlc_switching">Switching to VLC engine…</string>
+    <string name="vlc_vault">Locked files can\'t be played with the VLC engine</string>
+    <string name="vlc_err">VLC engine can\'t play this file either</string>
+    <string name="vlc_audio">Audio track</string>
+    <string name="vlc_subs">Subtitles</string>
+    <string name="vlc_no_tracks">No tracks available</string>
     <string name="listen_on">Playing in background (audio only)</string>
     <string name="wp_gallery_saved">Saved to Pictures/HM Player</string>
     <string name="wp_save_failed">Couldn\'t save the picture</string>

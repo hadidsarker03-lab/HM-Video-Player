@@ -38,4 +38,5 @@ Vault.kt
 Lyrics.kt
 Updater.kt
 EndCard.kt
+VlcPlayer.kt
 WallpaperTints.kt

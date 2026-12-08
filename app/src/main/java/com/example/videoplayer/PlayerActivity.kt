@@ -244,6 +244,47 @@ class PlayerActivity : AppCompatActivity() {
     private var volAccum = 0f
     private var volLevel = 0f
 
+    // মেনু থেকে হাতে VLC ইঞ্জিনে বদলানো: একই স্ক্রিন, একই কন্ট্রোল, চলমান জায়গা থেকেই চলে
+    private fun openWithVlc() {
+        if (PlaybackService.usingVlc || PlaybackService.switchToVlc()) return
+        val p = player
+        val raw = p?.currentMediaItem?.localConfiguration?.uri?.toString()
+        val locked = raw != null && !VlcEngine.canPlay(raw)
+        Toast.makeText(this, if (locked) R.string.vlc_vault else R.string.vlc_err, Toast.LENGTH_LONG).show()
+    }
+
+    // ইঞ্জিন (ExoPlayer ↔ VLC) বদলালে ভিডিও ভিউ নতুন ইঞ্জিনে আবার জুড়ে দেওয়া
+    private fun rebindVideo() {
+        val c = player ?: return
+        if (!::playerView.isInitialized) return
+        playerView.player = null
+        playerView.player = c
+        applyShutter()
+        reportVideoWindow()
+    }
+
+    // VLC ইঞ্জিনে PlayerView-র কালো পর্দা স্বচ্ছ রাখা: নইলে "প্রথম ফ্রেম" সংকেত না পেলে ছবি ঢাকা থাকে, শুধু শব্দ আসে
+    private fun applyShutter() {
+        if (!::playerView.isInitialized) return
+        playerView.setShutterBackgroundColor(
+            if (PlaybackService.usingVlc) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
+        )
+    }
+
+    // VLC আউটপুট উইন্ডোর মাপ লাগে: ভিডিও ভিউয়ের সাইজ বদলালেই জানিয়ে দেওয়া
+    private var videoWindowHooked = false
+
+    private fun reportVideoWindow() {
+        val v = playerView.videoSurfaceView ?: return
+        if (v.width > 0 && v.height > 0) PlaybackService.setVideoWindowSize(v.width, v.height)
+        if (!videoWindowHooked) {
+            videoWindowHooked = true
+            v.addOnLayoutChangeListener { view, l, t, r, b, _, _, _, _ ->
+                if (r - l > 0 && b - t > 0) PlaybackService.setVideoWindowSize(r - l, b - t)
+            }
+        }
+    }
+
     private val playerListener = object : Player.Listener {
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) showEndCard()
@@ -254,9 +295,12 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            // ExoPlayer না পারলে চুপচাপ VLC ইঞ্জিনে বদলে যায়, কোনো মেসেজ ছাড়াই
+            if (error.errorCode in PlaybackService.FALLBACK_ERRORS &&
+                (PlaybackService.usingVlc || PlaybackService.switchToVlc())) return
             Toast.makeText(
                 this@PlayerActivity,
-                getString(R.string.err_play, error.errorCodeName) + (error.message?.let { "\n" + it.take(220) } ?: ""),
+                getString(R.string.err_play, error.errorCodeName),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -461,6 +505,9 @@ class PlayerActivity : AppCompatActivity() {
         try { startService(Intent(this, PlaybackService::class.java)) } catch (e: Exception) { Dbg.w("PlayerActivity.onControllerReady", e) }
         askBatteryOnce()
         playerView.player = c
+        PlaybackService.engineListener = { playerView.post { rebindVideo() } }
+        applyShutter()
+        reportVideoWindow()
         // লোকাল ফাইলে বাফারিং-এর চাকা দেখানো হয় না (ক্ষণিকের লোডও চাকা হয়ে ঝলকাত); শুধু অনলাইন স্ট্রিমে দেখায়
         playerView.setShowBuffering(
             if (uris.any { it.startsWith("http") }) PlayerView.SHOW_BUFFERING_WHEN_PLAYING
@@ -505,6 +552,8 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun loadItems(c: MediaController) {
+        // নতুন তালিকা: আবার ExoPlayer দিয়ে শুরু (সে না পারলে নিজে VLC-তে বদলাবে)
+        PlaybackService.useExo()
         val items = uris.mapIndexed { i, u ->
             val extras = Bundle().apply { putBoolean(META_AUDIO, audioFlags.getOrElse(i) { isAudio }) }
             MediaItem.Builder()
@@ -663,6 +712,7 @@ class PlayerActivity : AppCompatActivity() {
                 PlaybackService.ensureForeground()
             }
         }
+        PlaybackService.engineListener = null
         if (::playerView.isInitialized) playerView.player = null
         player = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
@@ -1584,6 +1634,7 @@ class PlayerActivity : AppCompatActivity() {
             Cell(R.drawable.ic_queue, R.string.p_queue) {
                 hidePanel(); player?.let { PlayerDialogs.queue(this, it) }
             }
+            // "VLC ইঞ্জিনে চালান" ঘর লুকানো (openWithVlc() আছে, ExoPlayer না পারলে অটো VLC-তে যাওয়াও চালু)
         ))
 
         // ২. প্লে সেটিংস: প্রথম চারটি রেফারেন্সের মতো (A-B, নাইট, মিরর, টাইমার), বাকিগুলো তার নিচে

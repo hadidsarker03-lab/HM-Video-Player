@@ -40,7 +40,7 @@ class PlaybackService : MediaSessionService() {
                 if (AppSettings.hwMode(appCtx) == AppSettings.HW_PLUS || hw.isEmpty()) hw + sw else hw
             }
         }
-        val renderers = com.hm.hmplayer.extras.HMEngine.renderers(this)
+        val renderers = DefaultRenderersFactory(applicationContext)
             .setMediaCodecSelector(selector)
             .setEnableDecoderFallback(true)
         // লোকাল ফাইলের জন্য: দ্রুত শুরু, আর পেছনের ২০ সেকেন্ড মেমরিতে রাখা (পেছনে সিক করলে আবার লোড হয় না)
@@ -49,9 +49,9 @@ class PlaybackService : MediaSessionService() {
             .setBackBuffer(20_000, true)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-        val player = ExoPlayer.Builder(this, com.hm.hmplayer.extras.HMEngine.wrap(renderers))
+        val player = ExoPlayer.Builder(this, renderers)
             .setLoadControl(loadControl)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this), com.hm.hmplayer.extras.HMEngine.extractors(this)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(VaultDataSourceFactory(this)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -59,6 +59,14 @@ class PlaybackService : MediaSessionService() {
         current = player
         exo = player
         instance = this
+        // VLC ইঞ্জিন আগে থেকে তৈরি করে রাখা, যাতে দরকারে বদলাতে দেরি না হয়
+        VlcEngine.warm(applicationContext)
+        // ExoPlayer এই ধরনের এরর দিলে নিজে থেকে VLC ইঞ্জিনে বদলে যায় (UI একই থাকে)
+        player.addListener(object : Player.Listener {
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                if (error.errorCode in FALLBACK_ERRORS) uiHandler.post { switchToVlc() }
+            }
+        })
         AudioFx.auxHook = { id -> player.setAuxEffectInfo(AuxEffectInfo(id, 1f)) }
         // ইকুয়ালাইজার/অডিও ইফেক্ট অডিও সেশনের সাথে যুক্ত হয়
         player.addListener(object : Player.Listener {
@@ -99,6 +107,9 @@ class PlaybackService : MediaSessionService() {
         AudioFx.release()
         current = null
         instance = null
+        vlc?.releaseEngine()
+        vlc = null
+        usingVlc = false
         mediaSession?.run {
             exo?.release()
             release()
@@ -114,9 +125,105 @@ class PlaybackService : MediaSessionService() {
         var current: Player? = null
 
         private var exo: ExoPlayer? = null
-        // ভিডিওর শেষে থামা
+        private var vlc: VlcPlayer? = null
+
+        // এখন VLC ইঞ্জিনে চলছে কি না
+        @Volatile
+        var usingVlc = false
+            private set
+
+        // সর্বশেষ বদলানোর সময়, যাতে ExoPlayer-এর পুরনো এরর UI-তে মেসেজ হয়ে না দেখায়
+        @Volatile
+        var lastSwitchAt = 0L
+            private set
+
+        // ইঞ্জিন বদলালে PlayerActivity ভিডিও ভিউ নতুন ইঞ্জিনে জুড়ে দেয়
+        @Volatile
+        var engineListener: (() -> Unit)? = null
+
+        // ExoPlayer যে এরর পেলে VLC-তে যাওয়া হয়
+        val FALLBACK_ERRORS: Set<Int> = setOf(
+            androidx.media3.common.PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FAILED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+            androidx.media3.common.PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED
+        )
+
+        // ExoPlayer থেকে VLC-তে বদলানো: প্লেলিস্ট, জায়গা, স্পিড, ভলিউম, ট্র্যাক বাছাই সব সাথে যায়
+        fun switchToVlc(): Boolean {
+            if (usingVlc) return true
+            val s = instance ?: return false
+            val session = s.mediaSession ?: return false
+            val e = exo ?: return false
+            if (e.mediaItemCount == 0) return false
+            val items = (0 until e.mediaItemCount).map { e.getMediaItemAt(it) }
+            val idx = e.currentMediaItemIndex.coerceIn(0, items.size - 1)
+            val raw = items[idx].localConfiguration?.uri?.toString() ?: return false
+            if (!VlcEngine.canPlay(raw)) return false
+            val lib = VlcEngine.get(s.applicationContext) ?: return false
+            return try {
+                val v = VlcPlayer(s.applicationContext, lib)
+                v.mirrorFrom(
+                    items, idx, e.currentPosition, e.playWhenReady,
+                    e.playbackParameters.speed, e.volume, e.repeatMode, e.shuffleModeEnabled,
+                    e.trackSelectionParameters, pausedAtEnd
+                )
+                // ExoPlayer ভিডিওর পর্দা ছেড়ে দেয়, নইলে VLC সেই পর্দায় আঁকতে পারে না
+                try { e.clearVideoSurface() } catch (t: Exception) { Dbg.w("PlaybackService.clearSurface", t) }
+                session.setPlayer(v)
+                current = v
+                vlc = v
+                usingVlc = true
+                lastSwitchAt = android.os.SystemClock.uptimeMillis()
+                try { e.stop() } catch (t: Exception) { Dbg.w("PlaybackService.stopExo", t) }
+                v.prepare()
+                engineListener?.invoke()
+                true
+            } catch (t: Throwable) {
+                Dbg.w("PlaybackService.switchToVlc", t)
+                false
+            }
+        }
+
+        // নতুন ফাইল/তালিকা খোলার আগে আবার ExoPlayer (হার্ডওয়্যার ডিকোডিং) ব্যবহার
+        fun useExo() {
+            if (!usingVlc) return
+            val s = instance ?: return
+            val session = s.mediaSession ?: return
+            val e = exo ?: return
+            val v = vlc
+            try {
+                session.setPlayer(e)
+                current = e
+                usingVlc = false
+                vlc = null
+                lastSwitchAt = android.os.SystemClock.uptimeMillis()
+                v?.releaseEngine()
+                AudioFx.attach(s.applicationContext, e.audioSessionId)
+                setPauseAtEnd(pausedAtEnd)
+                engineListener?.invoke()
+            } catch (t: Throwable) {
+                Dbg.w("PlaybackService.useExo", t)
+            }
+        }
+
+        private var pausedAtEnd = false
+
+        // ভিডিওর শেষে থামা: দুই ইঞ্জিনেই একই আচরণ
         fun setPauseAtEnd(on: Boolean) {
+            pausedAtEnd = on
             try { exo?.pauseAtEndOfMediaItems = on } catch (t: Exception) { Dbg.w("PlaybackService.pauseAtEnd", t) }
+            vlc?.pauseAtEnd = on
+        }
+
+        // ভিডিও ভিউয়ের সাইজ জানানো (VLC-র আউটপুট উইন্ডোর মাপ লাগে)
+        fun setVideoWindowSize(w: Int, h: Int) {
+            vlc?.setWindowSize(w, h)
         }
 
         @Volatile
