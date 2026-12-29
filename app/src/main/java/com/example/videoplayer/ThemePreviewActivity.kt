@@ -55,7 +55,7 @@ class ThemePreviewActivity : AppCompatActivity() {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
         }
-        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#14161A")))
+        window.setBackgroundDrawable(ColorDrawable(Color.parseColor("#050508")))
 
         keys = Backgrounds.themeKeys(this)
         if (keys.isEmpty()) {
@@ -212,7 +212,7 @@ class ThemePreviewActivity : AppCompatActivity() {
         val app = applicationContext
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) { Backgrounds.saveToGallery(app, key) }
-            Toast.makeText(this@ThemePreviewActivity, if (ok) R.string.wp_gallery_saved else R.string.wp_save_failed, Toast.LENGTH_LONG).show()
+            HMToast.makeText(this@ThemePreviewActivity, if (ok) R.string.wp_gallery_saved else R.string.wp_save_failed, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -256,7 +256,7 @@ class ThemePreviewActivity : AppCompatActivity() {
         useBtn.setText(if (inUse) R.string.theme_in_use else R.string.theme_use)
         useBtn.alpha = if (inUse) 0.5f else 1f
         val b = if (key == Backgrounds.NONE) null else Backgrounds.thumb(this, key)
-        if (b != null) bgView.setImageBitmap(b) else bgView.setImageDrawable(ColorDrawable(Color.parseColor("#2A2D34")))
+        if (b != null) bgView.setImageBitmap(b) else bgView.setImageDrawable(ColorDrawable(Color.parseColor("#15121B")))
     }
 
     private inner class Adapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

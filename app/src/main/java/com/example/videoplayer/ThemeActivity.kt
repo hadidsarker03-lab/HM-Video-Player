@@ -223,7 +223,7 @@ class ThemeActivity : AppCompatActivity() {
                 if (!usable) cell.alpha = 0.3f
                 cell.setOnClickListener {
                     if (!usable) {
-                        android.widget.Toast.makeText(this, R.string.text_color_unreadable, android.widget.Toast.LENGTH_SHORT).show()
+                        HMToast.makeText(this, R.string.text_color_unreadable, android.widget.Toast.LENGTH_SHORT).show()
                     } else if (AppSettings.textIndex(this) != i) {
                         AppSettings.setTextIndex(this, i)
                         recreate()
@@ -401,91 +401,4 @@ class ThemeActivity : AppCompatActivity() {
         return box
     }
 
-    // অ্যাপের ছোট নকল স্ক্রিন
-    private fun previewCard(style: Int, dark: Boolean, accent: Int, selected: Boolean, fg: Int): View {
-        val bg = if (dark) Color.parseColor("#14161B") else Color.parseColor("#F6F7FA")
-        val ink = if (dark) Color.WHITE else Color.parseColor("#15171C")
-        val faint = if (dark) Color.parseColor("#33FFFFFF") else Color.parseColor("#26000000")
-        val card = LinearLayout(this)
-        card.orientation = LinearLayout.VERTICAL
-        card.setPadding(dp(14), dp(14), dp(14), dp(14))
-        card.background = round(bg, 22, if (selected) accent else faint, if (selected) 3 else 1)
-
-        val head = TextView(this)
-        head.text = getString(R.string.app_name)
-        head.setTextColor(ink)
-        head.textSize = 15f
-        head.setTypeface(head.typeface, android.graphics.Typeface.BOLD)
-        card.addView(head)
-
-        val tabs = LinearLayout(this)
-        tabs.orientation = LinearLayout.HORIZONTAL
-        tabs.setPadding(0, dp(10), 0, dp(10))
-        for (n in 0 until 3) {
-            val p = View(this)
-            p.background = round(if (n == 1) accent else faint, 10)
-            val lp = LinearLayout.LayoutParams(dp(if (n == 1) 44 else 36), dp(18))
-            lp.marginEnd = dp(6)
-            tabs.addView(p, lp)
-        }
-        card.addView(tabs)
-
-        val thumbs = intArrayOf(
-            Color.parseColor("#F59E0B"), Color.parseColor("#EF4444"), Color.parseColor("#3B82F6"),
-            Color.parseColor("#10B981"), Color.parseColor("#8B5CF6"), Color.parseColor("#EC4899")
-        )
-        if (style == AppSettings.VIEW_GRID) {
-            for (r in 0 until 3) {
-                val row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                for (c in 0 until 2) {
-                    val col = LinearLayout(this)
-                    col.orientation = LinearLayout.VERTICAL
-                    val t = View(this)
-                    t.background = round(thumbs[(r * 2 + c) % thumbs.size], 10)
-                    col.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)))
-                    val b = View(this)
-                    b.background = round(faint, 3)
-                    val blp = LinearLayout.LayoutParams(dp(50), dp(5))
-                    blp.topMargin = dp(5)
-                    col.addView(b, blp)
-                    val clp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                    clp.marginEnd = dp(if (c == 0) 8 else 0)
-                    row.addView(col, clp)
-                }
-                val rlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                rlp.bottomMargin = dp(10)
-                card.addView(row, rlp)
-            }
-        } else {
-            val size = if (style == AppSettings.VIEW_COMPACT) 24 else 38
-            val count = if (style == AppSettings.VIEW_COMPACT) 9 else 5
-            for (r in 0 until count) {
-                val row = LinearLayout(this)
-                row.orientation = LinearLayout.HORIZONTAL
-                row.gravity = Gravity.CENTER_VERTICAL
-                val t = View(this)
-                t.background = round(thumbs[r % thumbs.size], 8)
-                row.addView(t, LinearLayout.LayoutParams(dp(size), dp(size)))
-                val txt = LinearLayout(this)
-                txt.orientation = LinearLayout.VERTICAL
-                val a = View(this)
-                a.background = round(ink, 3)
-                a.alpha = 0.75f
-                txt.addView(a, LinearLayout.LayoutParams(dp(90), dp(6)))
-                val b = View(this)
-                b.background = round(faint, 3)
-                val blp = LinearLayout.LayoutParams(dp(56), dp(5))
-                blp.topMargin = dp(5)
-                txt.addView(b, blp)
-                val tlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                tlp.marginStart = dp(10)
-                row.addView(txt, tlp)
-                val rlp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                rlp.bottomMargin = dp(if (style == AppSettings.VIEW_COMPACT) 7 else 10)
-                card.addView(row, rlp)
-            }
-        }
-        return card
-    }
 }

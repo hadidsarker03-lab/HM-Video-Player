@@ -73,7 +73,7 @@ object MediaActions {
                 6 -> {
                     if (playlistName != null) {
                         Store.removeFromPlaylist(act, v.isAudio, playlistName, v.id)
-                        Toast.makeText(act, R.string.removed, Toast.LENGTH_SHORT).show()
+                        HMToast.makeText(act, R.string.removed, Toast.LENGTH_SHORT).show()
                         onChanged()
                     }
                 }
@@ -85,7 +85,7 @@ object MediaActions {
         val names = Store.playlists(act, v.isAudio).keys.toList()
         val addAndToast = { name: String ->
             Store.addToPlaylist(act, v.isAudio, name, v.id)
-            Toast.makeText(act, R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
         }
         if (names.isEmpty()) {
             promptNewPlaylist(act, v.isAudio) { addAndToast(it) }
@@ -115,7 +115,7 @@ object MediaActions {
             .setPositiveButton(R.string.btn_create) { _, _ ->
                 val name = input.text.toString().trim()
                 if (Store.createPlaylist(act, audio, name)) onCreated(name)
-                else Toast.makeText(act, R.string.playlist_exists, Toast.LENGTH_SHORT).show()
+                else HMToast.makeText(act, R.string.playlist_exists, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
@@ -161,17 +161,58 @@ object MediaActions {
     }
 
     private fun runDelete(act: MediaActivity, items: List<Video>, onDone: () -> Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                // সরাসরি মোছা নয়: রিসাইকেল বিনে পাঠানো (Me → Recycle Bin থেকে ফেরত বা চিরতরে ডিলিট)
-                val pi = MediaStore.createTrashRequest(act.contentResolver, items.map { it.uri }, true)
-                act.requestGrant(pi.intentSender) { finishChange(act, items.size, R.string.moved_to_bin, onDone) }
-            } catch (e: Exception) {
-                Toast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
-            }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            deleteLegacy(act, items, 0, 0, onDone)
             return
         }
-        deleteLegacy(act, items, 0, 0, onDone)
+        // সব ফাইল অ্যাক্সেস থাকলে সরাসরি রিসাইকেল বিনে; যেগুলো হয় না সেগুলোর জন্য সিস্টেমের অনুমতি
+        if (!PrivacyStore.hasAccess(act)) {
+            trashInBatches(act, items, 0, 0, onDone)
+            return
+        }
+        val progress = BulkProgress(act, items.size, title = R.string.bulk_deleting, icon = R.drawable.ic_delete)
+        val app = act.applicationContext
+        BulkProgress.scope.launch {
+            val failed = mutableListOf<Video>()
+            var ok = 0
+            withContext(Dispatchers.IO) {
+                val cv = ContentValues().apply { put(MediaStore.MediaColumns.IS_TRASHED, 1) }
+                for ((i, v) in items.withIndex()) {
+                    if (progress.stopped) break
+                    progress.update(i, v.title)
+                    try {
+                        if (app.contentResolver.update(v.uri, cv, null, null) > 0) ok++ else failed += v
+                    } catch (e: Exception) {
+                        Dbg.w("MediaActions.trash", e)
+                        failed += v
+                    }
+                    progress.update(i + 1)
+                }
+            }
+            val stopped = progress.stopped
+            progress.close()
+            if (failed.isEmpty() || stopped) finishChange(act, ok, R.string.moved_to_bin, onDone)
+            else trashInBatches(act, failed, 0, ok, onDone)
+        }
+    }
+
+    // একবারে অনেক ফাইলের অনুরোধ সিস্টেম নিতে পারে না, তাই ৫০০টা করে
+    private fun trashInBatches(act: MediaActivity, items: List<Video>, from: Int, ok: Int, onDone: () -> Unit) {
+        if (from >= items.size) {
+            finishChange(act, ok, R.string.moved_to_bin, onDone)
+            return
+        }
+        val part = items.subList(from, minOf(from + 500, items.size))
+        try {
+            val pi = MediaStore.createTrashRequest(act.contentResolver, part.map { it.uri }, true)
+            act.requestGrant(pi.intentSender, { finishChange(act, ok, R.string.moved_to_bin, onDone) }) {
+                trashInBatches(act, items, from + part.size, ok + part.size, onDone)
+            }
+        } catch (e: Exception) {
+            Dbg.w("MediaActions.trashInBatches", e)
+            HMToast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
+            finishChange(act, ok, 0, onDone)
+        }
     }
 
     // Android 10 ও আগের জন্য: একটি একটি করে মোছা; দরকারে সিস্টেম অনুমতি চায়
@@ -179,33 +220,43 @@ object MediaActions {
         act: MediaActivity, items: List<Video>, from: Int, doneSoFar: Int, onDone: () -> Unit,
         msg: Int = R.string.deleted
     ) {
-        var i = from
-        var ok = doneSoFar
-        while (i < items.size) {
-            try {
-                if (act.contentResolver.delete(items[i].uri, null, null) > 0) ok++
-                i++
-            } catch (e: SecurityException) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && e is RecoverableSecurityException) {
-                    val next = i
-                    val soFar = ok
-                    act.requestGrant(e.userAction.actionIntent.intentSender) {
-                        deleteLegacy(act, items, next, soFar, onDone, msg)
+        val progress = BulkProgress(act, items.size, title = R.string.bulk_deleting, icon = R.drawable.ic_delete)
+        BulkProgress.scope.launch {
+            var i = from
+            var ok = doneSoFar
+            var ask: RecoverableSecurityException? = null
+            withContext(Dispatchers.IO) {
+                while (i < items.size && !progress.stopped) {
+                    try {
+                        if (act.contentResolver.delete(items[i].uri, null, null) > 0) ok++
+                    } catch (e: SecurityException) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && e is RecoverableSecurityException) {
+                            ask = e
+                            break
+                        }
+                    } catch (e: Exception) {
+                        Dbg.w("MediaActions.deleteLegacy", e)
                     }
-                    return
+                    i++
+                    progress.update(i)
                 }
-                i++
-            } catch (e: Exception) {
-                i++
             }
+            progress.close()
+            val need = ask
+            if (need != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val next = i
+                val soFar = ok
+                act.requestGrant(need.userAction.actionIntent.intentSender) {
+                    deleteLegacy(act, items, next, soFar, onDone, msg)
+                }
+            } else finishChange(act, ok, msg, onDone)
         }
-        finishChange(act, ok, msg, onDone)
     }
 
     fun finishChange(act: MediaActivity, count: Int, msg: Int, onDone: () -> Unit) {
         act.lifecycleScope.launch {
             withContext(Dispatchers.IO) { Library.reload(act.applicationContext) }
-            if (count > 0 && msg != 0) Toast.makeText(act, msg, Toast.LENGTH_SHORT).show()
+            if (count > 0 && msg != 0) HMToast.makeText(act, msg, Toast.LENGTH_SHORT).show()
             onDone()
         }
     }
@@ -255,9 +306,9 @@ object MediaActions {
             } catch (e: SecurityException) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && e is RecoverableSecurityException) {
                     act.requestGrant(e.userAction.actionIntent.intentSender) { runRename(act, v, name, onDone) }
-                } else Toast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
+                } else HMToast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
+                HMToast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -265,7 +316,7 @@ object MediaActions {
                 val pi = MediaStore.createWriteRequest(act.contentResolver, listOf(v.uri))
                 act.requestGrant(pi.intentSender) { doUpdate() }
             } catch (e: Exception) {
-                Toast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
+                HMToast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
             }
         } else doUpdate()
     }
@@ -278,7 +329,7 @@ object MediaActions {
             val fav = Store.isFav(act, v.isAudio, v.id)
             if (allFav == fav) Store.toggleFav(act, v.isAudio, v.id)
         }
-        Toast.makeText(act, if (allFav) R.string.removed else R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
+        HMToast.makeText(act, if (allFav) R.string.removed else R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
     }
 
     fun addManyToPlaylist(act: MediaActivity, items: List<Video>, onDone: () -> Unit) {
@@ -287,7 +338,7 @@ object MediaActions {
         val list = items.filter { it.isAudio == audio }
         val addAll = { name: String ->
             list.forEach { Store.addToPlaylist(act, audio, name, it.id) }
-            Toast.makeText(act, R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.added_to_playlist, Toast.LENGTH_SHORT).show()
             onDone()
         }
         val names = Store.playlists(act, audio).keys.toList()

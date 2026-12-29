@@ -22,7 +22,7 @@ object Fur {
         val size = (150f * density).toInt().coerceIn(256, 560)
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        c.drawColor(0xFF0C0C0D.toInt())
+        c.drawColor(0xFF050508.toInt())
         val rnd = Random(11)
 
         // বড় ছোপ: লোমের গোছার মতো হালকা-গাঢ় অংশ (ওয়ার্প করে পুনরাবৃত্তির জন্য)

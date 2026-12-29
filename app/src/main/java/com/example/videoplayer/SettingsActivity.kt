@@ -167,7 +167,7 @@ class SettingsActivity : AppCompatActivity() {
                 try {
                     startActivity(intent())
                 } catch (e: Exception) {
-                    android.widget.Toast.makeText(this, R.string.about_noapp, android.widget.Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(this, R.string.about_noapp, android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }

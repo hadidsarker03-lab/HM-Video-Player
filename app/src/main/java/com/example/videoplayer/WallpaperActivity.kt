@@ -387,11 +387,11 @@ class WallpaperActivity : AppCompatActivity() {
             run {
                 if (key != null) {
                     Backgrounds.select(this@WallpaperActivity, key)
-                    Toast.makeText(this@WallpaperActivity, R.string.wp_saved, Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(this@WallpaperActivity, R.string.wp_saved, Toast.LENGTH_SHORT).show()
                     setResult(RESULT_OK)
                     finish()
                 } else {
-                    Toast.makeText(this@WallpaperActivity, R.string.wp_fail, Toast.LENGTH_LONG).show()
+                    HMToast.makeText(this@WallpaperActivity, R.string.wp_fail, Toast.LENGTH_LONG).show()
                 }
             }
         }

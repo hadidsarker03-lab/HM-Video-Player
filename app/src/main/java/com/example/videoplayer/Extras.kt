@@ -58,7 +58,7 @@ object RecycleBin {
     // রিসাইকেল বিন স্ক্রিন (Video / Music ট্যাব, Restore ও Clean বাটন)
     fun show(act: MediaActivity, onDone: () -> Unit) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            Toast.makeText(act, R.string.bin_need_r, Toast.LENGTH_LONG).show()
+            HMToast.makeText(act, R.string.bin_need_r, Toast.LENGTH_LONG).show()
             return
         }
         act.startActivity(android.content.Intent(act, RecycleBinActivity::class.java))

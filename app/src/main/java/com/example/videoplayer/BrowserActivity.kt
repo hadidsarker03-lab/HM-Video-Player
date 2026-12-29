@@ -344,7 +344,7 @@ class BrowserActivity : AppCompatActivity() {
                     .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.br_voice_prompt))
             )
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.br_voice_missing, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.br_voice_missing, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -382,9 +382,9 @@ class BrowserActivity : AppCompatActivity() {
         updateShield()
         if (showCount) {
             val msg = if (now) getString(R.string.br_blocked_fmt, blocked) else getString(R.string.br_adblock_off)
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, if (now) R.string.br_adblock_on else R.string.br_adblock_off, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, if (now) R.string.br_adblock_on else R.string.br_adblock_off, Toast.LENGTH_SHORT).show()
         }
         if (web.visibility == View.VISIBLE) web.reload()
     }
@@ -399,7 +399,7 @@ class BrowserActivity : AppCompatActivity() {
     private fun toggleTheme() {
         val now = !themeOn()
         AppSettings.prefs(this).edit().putBoolean("force_theme", now).apply()
-        Toast.makeText(this, if (now) R.string.br_theme_on else R.string.br_theme_off, Toast.LENGTH_SHORT).show()
+        HMToast.makeText(this, if (now) R.string.br_theme_on else R.string.br_theme_off, Toast.LENGTH_SHORT).show()
         if (web.visibility == View.VISIBLE) web.reload()
     }
 
@@ -445,7 +445,7 @@ class BrowserActivity : AppCompatActivity() {
         if (on) web.clearHistory()
         incognitoLabel.setText(if (on) R.string.br_incognito_on else R.string.br_incognito)
         incognitoPill.alpha = if (on) 1f else 0.85f
-        Toast.makeText(this, if (on) R.string.br_incognito_on else R.string.br_incognito_off, Toast.LENGTH_SHORT).show()
+        HMToast.makeText(this, if (on) R.string.br_incognito_on else R.string.br_incognito_off, Toast.LENGTH_SHORT).show()
     }
 
     // ---------- ভিডিও ডিটেক্ট + ডাউনলোড ----------
@@ -475,7 +475,7 @@ class BrowserActivity : AppCompatActivity() {
 
     private fun openVideoList() {
         if (web.visibility != View.VISIBLE) {
-            Toast.makeText(this, R.string.br_no_video, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.br_no_video, Toast.LENGTH_SHORT).show()
             return
         }
         web.evaluateJavascript(SCAN_JS) { res ->
@@ -489,7 +489,7 @@ class BrowserActivity : AppCompatActivity() {
 
     private fun showVideoList() {
         if (found.isEmpty()) {
-            Toast.makeText(this, R.string.br_no_video, Toast.LENGTH_LONG).show()
+            HMToast.makeText(this, R.string.br_no_video, Toast.LENGTH_LONG).show()
             return
         }
         val urls = found.toList().reversed()
@@ -568,9 +568,9 @@ class BrowserActivity : AppCompatActivity() {
                 .putExtra(DownloadService.EXTRA_CD, cd)
                 .putExtra(DownloadService.EXTRA_MIME, mime)
             ContextCompat.startForegroundService(this, i)
-            Toast.makeText(this, R.string.dl_started, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.dl_started, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, e.message ?: "Error", Toast.LENGTH_LONG).show()
+            HMToast.makeText(this, e.message ?: "Error", Toast.LENGTH_LONG).show()
         }
     }
 

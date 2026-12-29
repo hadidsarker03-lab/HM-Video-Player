@@ -155,12 +155,6 @@ object Store {
         sp(c).edit().putString(bmKey(mediaId), JSONArray(list.sorted()).toString()).apply()
     }
 
-    fun removeBookmark(c: Context, mediaId: String, pos: Long) {
-        val list = bookmarks(c, mediaId).toMutableList()
-        list.remove(pos)
-        sp(c).edit().putString(bmKey(mediaId), JSONArray(list).toString()).apply()
-    }
-
     fun clearBookmarks(c: Context, mediaId: String) {
         sp(c).edit().remove(bmKey(mediaId)).apply()
     }

@@ -51,13 +51,13 @@ object PlayerDialogs {
                 val m = mins[which]
                 if (m == 0) {
                     SleepTimer.cancel()
-                    Toast.makeText(act, R.string.sleep_cancelled, Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(act, R.string.sleep_cancelled, Toast.LENGTH_SHORT).show()
                 } else {
                     val app = act.applicationContext
                     SleepTimer.start(m) {
-                        Toast.makeText(app, R.string.sleep_end, Toast.LENGTH_LONG).show()
+                        HMToast.makeText(app, R.string.sleep_end, Toast.LENGTH_LONG).show()
                     }
-                    Toast.makeText(act, act.getString(R.string.sleep_set, m), Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(act, act.getString(R.string.sleep_set, m), Toast.LENGTH_SHORT).show()
                 }
                 onDone()
             }
@@ -92,8 +92,6 @@ object PlayerDialogs {
         parent.addView(bar)
     }
 
-    private fun freqLabel(hz: Int) =
-        if (hz >= 1000) String.format(Locale.US, "%.1f kHz", hz / 1000f).replace(".0 ", " ")
         else "$hz Hz"
 
     fun equalizer(act: AppCompatActivity, onDone: () -> Unit = {}) {
@@ -192,7 +190,7 @@ object PlayerDialogs {
         }
         val title = if (type == C.TRACK_TYPE_TEXT) R.string.track_sub else R.string.track_audio
         if (opts.isEmpty()) {
-            Toast.makeText(act, R.string.track_none, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.track_none, Toast.LENGTH_SHORT).show()
             return
         }
         val withOff = type == C.TRACK_TYPE_TEXT
@@ -269,7 +267,7 @@ object PlayerDialogs {
             } else {
                 p.shuffleModeEnabled = true; msg = R.string.shuffle_on
             }
-            Toast.makeText(act, msg, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, msg, Toast.LENGTH_SHORT).show()
         }
         header.addView(order)
         root.addView(header)
@@ -301,7 +299,7 @@ object PlayerDialogs {
                 val frame = android.widget.FrameLayout(act)
                 val thumb = android.widget.ImageView(act)
                 thumb.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
-                thumb.setBackgroundColor(0xFF333333.toInt())
+                thumb.setBackgroundColor(0xFF15121B.toInt())
                 frame.addView(thumb, android.widget.FrameLayout.LayoutParams(dp(92), dp(52)))
                 val dur = TextView(act)
                 dur.setTextColor(0xFFFFFFFF.toInt())
@@ -427,7 +425,7 @@ object PlayerDialogs {
         }
         b.setNeutralButton(R.string.bookmark_add) { _, _ ->
             Store.addBookmark(act, id, p.currentPosition)
-            Toast.makeText(act, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
         }
         b.setPositiveButton(R.string.btn_close, null)
         b.show()
@@ -435,7 +433,7 @@ object PlayerDialogs {
 
     // ছবিওয়ালা জেসচার টিউটোরিয়াল: ২ পাতা, Skip / Next / Got it
     fun tutorial(act: AppCompatActivity) {
-        val green = 0xFF2ECC71.toInt()
+        val green = 0xFF00D69A.toInt()
         fun dp(v: Int) = UiKit.dp(act, v)
         val d = android.app.Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val root = android.widget.FrameLayout(act)

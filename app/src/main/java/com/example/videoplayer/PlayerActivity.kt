@@ -149,9 +149,9 @@ class PlayerActivity : AppCompatActivity() {
             c.replaceMediaItem(idx, item)
             c.seekTo(idx, pos)
             c.playWhenReady = play
-            Toast.makeText(this, R.string.sub_added, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.sub_added, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, R.string.sub_failed, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.sub_failed, Toast.LENGTH_SHORT).show()
         }
     }
     private var isAudio = false
@@ -250,7 +250,7 @@ class PlayerActivity : AppCompatActivity() {
         val p = player
         val raw = p?.currentMediaItem?.localConfiguration?.uri?.toString()
         val locked = raw != null && !VlcEngine.canPlay(raw)
-        Toast.makeText(this, if (locked) R.string.vlc_vault else R.string.vlc_err, Toast.LENGTH_LONG).show()
+        HMToast.makeText(this, if (locked) R.string.vlc_vault else R.string.vlc_err, Toast.LENGTH_LONG).show()
     }
 
     // ইঞ্জিন (ExoPlayer ↔ VLC) বদলালে ভিডিও ভিউ নতুন ইঞ্জিনে আবার জুড়ে দেওয়া
@@ -298,7 +298,7 @@ class PlayerActivity : AppCompatActivity() {
             // ExoPlayer না পারলে চুপচাপ VLC ইঞ্জিনে বদলে যায়, কোনো মেসেজ ছাড়াই
             if (error.errorCode in PlaybackService.FALLBACK_ERRORS &&
                 (PlaybackService.usingVlc || PlaybackService.switchToVlc())) return
-            Toast.makeText(
+            HMToast.makeText(
                 this@PlayerActivity,
                 getString(R.string.err_play, error.errorCodeName),
                 Toast.LENGTH_LONG
@@ -351,7 +351,7 @@ class PlayerActivity : AppCompatActivity() {
                 titles = listOf(intent.getStringExtra(EXTRA_TITLE) ?: "")
                 savedIndex = 0
             } else if (!resume) {
-                Toast.makeText(this, getString(R.string.err_not_found), Toast.LENGTH_SHORT).show()
+                HMToast.makeText(this, getString(R.string.err_not_found), Toast.LENGTH_SHORT).show()
                 finish()
                 return
             }
@@ -492,7 +492,7 @@ class PlayerActivity : AppCompatActivity() {
         val c = try {
             future.get()
         } catch (e: Exception) {
-            Toast.makeText(
+            HMToast.makeText(
                 this, getString(R.string.err_play, e.javaClass.simpleName), Toast.LENGTH_LONG
             ).show()
             return
@@ -831,7 +831,7 @@ class PlayerActivity : AppCompatActivity() {
             abA < 0 -> toggleAB()
             abB < 0 -> {
                 if (p.currentPosition <= abA + 500) {
-                    Toast.makeText(this, R.string.magic_set_b, Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(this, R.string.magic_set_b, Toast.LENGTH_SHORT).show()
                     return
                 }
                 toggleAB()
@@ -926,7 +926,7 @@ class PlayerActivity : AppCompatActivity() {
             val next = if (AppSettings.hwMode(this) == AppSettings.HW) AppSettings.HW_PLUS else AppSettings.HW
             AppSettings.setHwMode(this, next)
             updateHwLabel()
-            Toast.makeText(
+            HMToast.makeText(
                 this, if (next == AppSettings.HW) R.string.hw_toast else R.string.hw_plus_toast,
                 Toast.LENGTH_SHORT
             ).show()
@@ -1148,7 +1148,7 @@ class PlayerActivity : AppCompatActivity() {
                 updateShortcutStates()
             }
             Shortcut.ROTATION -> if (AppSettings.lockOrientation(this)) {
-                Toast.makeText(this, R.string.row_lock_orient, Toast.LENGTH_SHORT).show()
+                HMToast.makeText(this, R.string.row_lock_orient, Toast.LENGTH_SHORT).show()
             } else {
                 rotationIndex = (rotationIndex + 1) % rotationModes.size
                 AppSettings.prefs(this).edit().putInt("rotation", rotationIndex).apply()
@@ -1284,7 +1284,7 @@ class PlayerActivity : AppCompatActivity() {
     // ---------- ভাসমান (Floating) উইন্ডো ----------
     private fun startFloating() {
         if (!FloatingPlayer.canDraw(this)) {
-            Toast.makeText(this, R.string.float_need_perm, Toast.LENGTH_LONG).show()
+            HMToast.makeText(this, R.string.float_need_perm, Toast.LENGTH_LONG).show()
             FloatingPlayer.requestPermission(this)
             return
         }
@@ -1293,7 +1293,7 @@ class PlayerActivity : AppCompatActivity() {
         playerView.player = null
         if (!FloatingPlayer.show(applicationContext)) {
             playerView.player = c
-            Toast.makeText(this, R.string.float_failed, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.float_failed, Toast.LENGTH_SHORT).show()
             return
         }
         moveTaskToBack(true)
@@ -1348,7 +1348,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun takeScreenshot() {
         val bmp = (playerView.videoSurfaceView as? TextureView)?.bitmap
         if (bmp == null || !saveImage(bmp)) {
-            Toast.makeText(this, R.string.screenshot_fail, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.screenshot_fail, Toast.LENGTH_SHORT).show()
         } else {
             flash(getString(R.string.screenshot_saved), R.drawable.ic_screenshot)
         }
@@ -1401,7 +1401,7 @@ class PlayerActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
             !packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
         ) {
-            Toast.makeText(this, R.string.pip_unsupported, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.pip_unsupported, Toast.LENGTH_SHORT).show()
             return
         }
         hidePanel()
@@ -1431,7 +1431,7 @@ class PlayerActivity : AppCompatActivity() {
     private class Cell(val icon: Int, val label: Int, val key: Shortcut? = null, val action: () -> Unit)
 
     // প্যানেলের সিয়ান অ্যাকসেন্ট (রেফারেন্স ভিডিওর মতো)
-    private val panelAccent = 0xFF00B8FF.toInt()
+    private val panelAccent = 0xFFFF003C.toInt()
 
     private fun panelTitle(res: Int): View {
         val t = TextView(this)
@@ -1591,7 +1591,7 @@ class PlayerActivity : AppCompatActivity() {
         try {
             startActivity(Intent(android.provider.Settings.ACTION_CAST_SETTINGS))
         } catch (e: Exception) {
-            Toast.makeText(this, R.string.cast_unsupported, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.cast_unsupported, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1821,7 +1821,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun notAvailable() {
-        Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show()
+        HMToast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleFavourite() {
@@ -1832,52 +1832,6 @@ class PlayerActivity : AppCompatActivity() {
         }
         Store.toggleFav(this, v.isAudio, v.id)
         refreshPanel()
-    }
-
-    // ডিসপ্লে সেটিংস: ব্রাইটনেস, নাইট মোড, মিরর, ভার্টিক্যাল ফ্লিপ
-    private fun showDisplaySettings() {
-        val pad = UiKit.dp(this, 22)
-        val box = LinearLayout(this)
-        box.orientation = LinearLayout.VERTICAL
-        box.setPadding(pad, UiKit.dp(this, 8), pad, 0)
-        val lbl = TextView(this)
-        lbl.setText(R.string.display_brightness)
-        box.addView(lbl)
-        val bar = SeekBar(this)
-        bar.max = 100
-        val lp = window.attributes
-        bar.progress = ((if (lp.screenBrightness < 0) 0.5f else lp.screenBrightness) * 100).toInt()
-        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                val a = window.attributes
-                a.screenBrightness = (progress / 100f).coerceIn(0.02f, 1f)
-                window.attributes = a
-            }
-
-            override fun onStartTrackingTouch(sb: SeekBar) {}
-            override fun onStopTrackingTouch(sb: SeekBar) {}
-        })
-        box.addView(bar)
-        fun sw(label: Int, on: Boolean, change: (Boolean) -> Unit) {
-            val s = MaterialSwitch(this)
-            s.setText(label)
-            s.isChecked = on
-            s.setOnCheckedChangeListener { _, b -> change(b) }
-            box.addView(s)
-        }
-        sw(R.string.sc_night, nightOn) { if (it != nightOn) toggleNight() }
-        sw(R.string.sc_mirror, mirrorOn) {
-            mirrorOn = it; applyFlip(); updateShortcutStates()
-        }
-        sw(R.string.sc_vflip, flipOn) {
-            flipOn = it; applyFlip(); updateShortcutStates()
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.display_title)
-            .setView(box)
-            .setPositiveButton(R.string.btn_ok, null)
-            .show()
     }
 
     private fun showMore() {
@@ -1892,7 +1846,7 @@ class PlayerActivity : AppCompatActivity() {
                 applyVideoDisplay()
                 buildShortcuts()
                 buildMorePanel()
-                Toast.makeText(this, R.string.more_reset_done, Toast.LENGTH_SHORT).show()
+                HMToast.makeText(this, R.string.more_reset_done, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()
@@ -1902,7 +1856,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun showCut() {
         val p = player ?: return
         if (abA < 0 || abB <= abA) {
-            Toast.makeText(this, R.string.cut_need_ab, Toast.LENGTH_LONG).show()
+            HMToast.makeText(this, R.string.cut_need_ab, Toast.LENGTH_LONG).show()
             return
         }
         val src = p.currentMediaItem?.localConfiguration?.uri
@@ -1933,7 +1887,7 @@ class PlayerActivity : AppCompatActivity() {
         val out = File(cacheDir, "cut_${System.currentTimeMillis()}.mp4")
         val app = applicationContext
         cutting = true
-        Toast.makeText(this, R.string.cut_progress, Toast.LENGTH_SHORT).show()
+        HMToast.makeText(this, R.string.cut_progress, Toast.LENGTH_SHORT).show()
         try {
             Transformer.Builder(this)
                 .addListener(object : Transformer.Listener {
@@ -1943,7 +1897,7 @@ class PlayerActivity : AppCompatActivity() {
                             val ok = saveVideoFile(app, out)
                             out.delete()
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
+                                HMToast.makeText(
                                     app, if (ok) R.string.cut_done else R.string.cut_fail,
                                     Toast.LENGTH_LONG
                                 ).show()
@@ -1957,14 +1911,14 @@ class PlayerActivity : AppCompatActivity() {
                     ) {
                         cutting = false
                         out.delete()
-                        Toast.makeText(app, R.string.cut_fail, Toast.LENGTH_LONG).show()
+                        HMToast.makeText(app, R.string.cut_fail, Toast.LENGTH_LONG).show()
                     }
                 })
                 .build()
                 .start(EditedMediaItem.Builder(clip).build(), out.absolutePath)
         } catch (e: Exception) {
             cutting = false
-            Toast.makeText(this, R.string.cut_fail, Toast.LENGTH_LONG).show()
+            HMToast.makeText(this, R.string.cut_fail, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2123,13 +2077,21 @@ class PlayerActivity : AppCompatActivity() {
     private fun applyCutoutInsets() {
         val root = findViewById<View>(R.id.playerRoot)
         val topBase = intArrayOf(topBar.paddingLeft, topBar.paddingRight)
+        val topPad = topBar.paddingTop
         val panelBase = intArrayOf(bottomPanel.paddingLeft, bottomPanel.paddingRight)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val i = insets.getInsets(
                 WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.systemBars()
             )
+            // পোর্ট্রেটে উপরের বার ক্যামেরা/স্ট্যাটাস বারের নিচ থেকে শুরু হবে। স্ট্যাটাস বার লুকানো থাকলে
+            // কিছু ফোন ইনসেট ০ দেয়, তাই স্ট্যাটাস বারের আসল উচ্চতাও ধরা হয়।
+            var top = i.top
+            if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                val status = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()).top
+                top = maxOf(top, status, statusBarHeight())
+            }
             topBar.setPadding(
-                topBase[0] + i.left, topBar.paddingTop, topBase[1] + i.right, topBar.paddingBottom
+                topBase[0] + i.left, topPad + top, topBase[1] + i.right, topBar.paddingBottom
             )
             bottomPanel.setPadding(
                 panelBase[0] + i.left, bottomPanel.paddingTop,
@@ -2137,6 +2099,12 @@ class PlayerActivity : AppCompatActivity() {
             )
             insets
         }
+        ViewCompat.requestApplyInsets(root)
+    }
+
+    private fun statusBarHeight(): Int {
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) resources.getDimensionPixelSize(id) else 0
     }
 
     private fun enterImmersive() {

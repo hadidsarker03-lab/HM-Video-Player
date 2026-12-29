@@ -95,7 +95,7 @@ class EndCard(
                         o.setRoundRect(0, 0, v.width, v.height, 6f * d)
                     }
                 }
-                setBackgroundColor(0xFF222222.toInt())
+                setBackgroundColor(0xFF15121B.toInt())
                 setOnClickListener { finishWith(onNext) }
             }
             val iv = ImageView(ctx).apply { scaleType = ImageView.ScaleType.CENTER_CROP }

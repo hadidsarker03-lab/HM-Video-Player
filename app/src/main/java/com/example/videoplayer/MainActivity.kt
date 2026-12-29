@@ -762,7 +762,7 @@ class MainActivity : MediaActivity() {
     private fun playStream(raw: String) {
         val url = raw.trim()
         if (!(url.startsWith("http://", true) || url.startsWith("https://", true))) {
-            android.widget.Toast.makeText(this, R.string.stream_invalid, android.widget.Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.stream_invalid, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         AppSettings.prefs(this).edit().putString("last_stream", url).apply()
@@ -779,7 +779,7 @@ class MainActivity : MediaActivity() {
         try {
             startActivity(Intent(android.provider.Settings.ACTION_CAST_SETTINGS))
         } catch (e: Exception) {
-            android.widget.Toast.makeText(this, R.string.cast_missing, android.widget.Toast.LENGTH_SHORT).show()
+            HMToast.makeText(this, R.string.cast_missing, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

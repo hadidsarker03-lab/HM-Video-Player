@@ -3,4 +3,7 @@
     <item name="anim_attached" type="id" />
     <item name="anim_res" type="id" />
     <item name="vault_thumb" type="id" />
+    <item name="nav_video" type="id" />
+    <item name="nav_audio" type="id" />
+    <item name="nav_me" type="id" />
 </resources>

@@ -167,7 +167,7 @@ class RecycleBinActivity : MediaActivity() {
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
         bar.setPadding(dp(16), dp(14), dp(16), dp(14))
-        bar.setBackgroundColor(attr(R.attr.hmSurface, Color.parseColor("#1A1B1E")))
+        bar.setBackgroundColor(attr(R.attr.hmSurface, Color.parseColor("#0B080D")))
         btnRestore = button(R.string.bin_restore)
         btnClean = button(R.string.bin_clean)
         btnRestore.setOnClickListener { restore() }
@@ -245,10 +245,10 @@ class RecycleBinActivity : MediaActivity() {
         }
         btnRestore.setTextColor(if (enabled) text else sub)
         btnClean.background = GradientDrawable().apply {
-            setColor(if (enabled) accent else Color.parseColor("#6E6E70"))
+            setColor(if (enabled) accent else Color.parseColor("#3B0715"))
             cornerRadius = dp(8).toFloat()
         }
-        btnClean.setTextColor(if (enabled) Color.WHITE else Color.parseColor("#A0A0A2"))
+        btnClean.setTextColor(if (enabled) Color.WHITE else Color.parseColor("#A7A8B8"))
     }
 
     private fun chosen(): List<Uri> = current().filter { it.uri in checked }.map { it.uri }
@@ -289,7 +289,7 @@ class RecycleBinActivity : MediaActivity() {
     }
 
     private fun finishRestore(all: List<Uri>, failedCount: Int) {
-        if (failedCount > 0) Toast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
+        if (failedCount > 0) HMToast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
         MediaActions.finishChange(this, all.size - failedCount, R.string.bin_restored) { checked.removeAll(all.toSet()); load() }
     }
 
@@ -329,7 +329,7 @@ class RecycleBinActivity : MediaActivity() {
                         MediaActions.finishChange(this, uris.size, R.string.deleted) { checked.removeAll(uris.toSet()); load() }
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
+                    HMToast.makeText(this, R.string.action_failed, Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton(R.string.btn_cancel, null)

@@ -218,8 +218,18 @@ object PrivacyStore {
     fun add(c: Context, item: Item) = save(c, items(c) + item)
     fun remove(c: Context, file: String) = save(c, items(c).filter { it.file != file })
 
+    private fun idOf(file: String) = ("p:" + file).hashCode().toLong() and 0x7fffffffL
+
+    fun removeAll(c: Context, files: Set<String>) = save(c, items(c).filter { it.file !in files })
+
+    // অনেকগুলো একবারে খোঁজা (প্রতিটার জন্য পুরো তালিকা বারবার না ঘেঁটে)
+    fun findAll(c: Context, videos: List<Video>): List<Item> {
+        val map = items(c).associateBy { it.audio to idOf(it.file) }
+        return videos.mapNotNull { map[it.isAudio to it.id] }
+    }
+
     fun toVideo(c: Context, it: Item) = Video(
-        id = ("p:" + it.file).hashCode().toLong() and 0x7fffffffL,
+        id = idOf(it.file),
         uri = Uri.fromFile(File(dir(c), it.file)),
         title = it.title, duration = it.duration, size = it.size,
         width = it.width, height = it.height, folder = "", isAudio = it.audio
@@ -504,7 +514,7 @@ object PrivacyUi {
                             sh.setBusy(false)
                             sh.dismiss()
                             if (ok) onSet() else {
-                                Toast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
+                                HMToast.makeText(act, R.string.action_failed, Toast.LENGTH_SHORT).show()
                                 onCancel()
                             }
                         }
@@ -519,7 +529,7 @@ object PrivacyUi {
     fun change(act: MediaActivity) {
         enter(act, onOk = {
             setPassword(act, onSet = {
-                Toast.makeText(act, R.string.password_changed, Toast.LENGTH_SHORT).show()
+                HMToast.makeText(act, R.string.password_changed, Toast.LENGTH_SHORT).show()
             }, onCancel = {})
         }, onCancel = {})
     }
@@ -682,7 +692,7 @@ private class PinSheet(
             .apply { topMargin = d(14) })
         subTv.apply {
             textSize = 12.5f
-            setTextColor(0xFF8A8F9A.toInt())
+            setTextColor(0xFFA7A8B8.toInt())
             gravity = Gravity.CENTER
         }
         root.addView(subTv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -694,7 +704,7 @@ private class PinSheet(
             .apply { topMargin = d(20) })
         errTv.apply {
             textSize = 12.5f
-            setTextColor(0xFFE5484D.toInt())
+            setTextColor(0xFFFF174F.toInt())
             gravity = Gravity.CENTER
             visibility = View.INVISIBLE
             text = " "
@@ -733,7 +743,7 @@ private class PinSheet(
         val cancel = TextView(act).apply {
             setText(R.string.btn_cancel)
             textSize = 14f
-            setTextColor(0xFF8A8F9A.toInt())
+            setTextColor(0xFFA7A8B8.toInt())
             gravity = Gravity.CENTER
             setPadding(0, d(10), 0, d(6))
             setOnClickListener { dismiss(); onCancel() }
@@ -858,7 +868,7 @@ object PrivacyOps {
         val app = act.applicationContext
         val master = VaultKeys.master(app)
         if (!PrivacyStore.pendingEncrypt(app) || master == null) { then(); return }
-        val dlg = progress(act, R.string.privacy_encrypting)
+        val dlg = BulkProgress(act, 0, cancellable = false, title = R.string.privacy_encrypting, icon = R.drawable.ic_lock)
         act.lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO) {
@@ -886,7 +896,7 @@ object PrivacyOps {
                     if (allDone) PrivacyStore.setPendingEncrypt(app, false)
                 }
             } finally {
-                try { dlg.dismiss() } catch (e: Exception) { }
+                dlg.close()
             }
             then()
         }
@@ -905,12 +915,6 @@ object PrivacyOps {
             if (left.decrementAndGet() == 0) then()
         }
     }
-
-    private fun progress(act: MediaActivity, msg: Int = R.string.privacy_working): AlertDialog =
-        MaterialAlertDialogBuilder(act)
-            .setMessage(msg)
-            .setCancelable(false)
-            .show()
 
     // ---------- লক (হাইড) ----------
     fun hide(act: MediaActivity, items: List<Video>, onDone: () -> Unit) {
@@ -935,17 +939,19 @@ object PrivacyOps {
     }
 
     private fun runHide(act: MediaActivity, items: List<Video>, onDone: () -> Unit) {
-        val dlg = progress(act)
+        val dlg = BulkProgress(act, items.size, title = R.string.bulk_hiding, icon = R.drawable.ic_lock)
         val app = act.applicationContext
-        act.lifecycleScope.launch {
+        BulkProgress.scope.launch {
             val oldPaths = mutableListOf<String>()
             var ok = 0
+            var noSpace = 0
             try {
                 // ফাইল সরানোর কাজ থেমে না গিয়ে শেষ পর্যন্ত চলে (স্ক্রিন বন্ধ হলেও আধা-মুভ হয় না)
                 withContext(Dispatchers.IO) {
                     val master = VaultKeys.master(app)
-                    for (v in items) {
-                        if (master == null) break
+                    for ((i, v) in items.withIndex()) {
+                        if (master == null || dlg.stopped) break
+                        dlg.update(i, v.title)
                         try {
                             val path = realPath(app, v.uri) ?: continue
                             val src = File(path)
@@ -956,6 +962,11 @@ object PrivacyOps {
                             val fname = "." + UUID.randomUUID().toString().replace("-", "")
                             val target = File(PrivacyStore.dir(app), fname)
                             val size = src.length()
+                            // এনক্রিপ্ট করার সময় সাময়িকভাবে ফাইলের সমান বাড়তি জায়গা লাগে
+                            if (PrivacyStore.dir(app).usableSpace < size + 20L * 1024 * 1024) {
+                                noSpace++
+                                continue
+                            }
                             val mime = mimeOf(app, v.uri, v.isAudio)
                             val dir = src.parent ?: ""
                             // এনক্রিপ্ট করার আগে থাম্বনেইল তৈরি (পরে ফাইল পড়া যাবে না)
@@ -978,41 +989,55 @@ object PrivacyOps {
                 }
                 rescanAwait(app, oldPaths)
                 withContext(Dispatchers.IO) { Library.reload(app) }
-                Toast.makeText(
-                    act, if (ok > 0) R.string.hidden_done else R.string.action_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
+                report(act, R.string.hidden_done, ok, items.size, noSpace)
                 onDone()
             } finally {
-                try { dlg.dismiss() } catch (e: Exception) { }
+                dlg.close()
             }
         }
     }
 
     // ---------- আনলক (আনহাইড): আগের ফোল্ডারে ফেরত মুভ ----------
     fun unhide(act: MediaActivity, videos: List<Video>, onDone: () -> Unit) {
-        val list = videos.mapNotNull { PrivacyStore.find(act, it) }
+        val list = PrivacyStore.findAll(act, videos)
         if (list.isEmpty()) return
-        val dlg = progress(act)
+        val dlg = BulkProgress(act, list.size, title = R.string.bulk_unhiding, icon = R.drawable.ic_unlock)
         val app = act.applicationContext
-        act.lifecycleScope.launch {
+        BulkProgress.scope.launch {
+            var noSpace = 0
             try {
                 val newPaths = withContext(Dispatchers.IO) {
                     val out = mutableListOf<String>()
-                    list.forEach { restore(app, it)?.let { p -> out += p } }
+                    for ((i, item) in list.withIndex()) {
+                        if (dlg.stopped) break
+                        dlg.update(i, item.title)
+                        if (PrivacyStore.dir(app).usableSpace < item.size + 20L * 1024 * 1024) {
+                            noSpace++
+                            continue
+                        }
+                        try {
+                            restore(app, item)?.let { p -> out += p }
+                        } catch (e: Exception) { Dbg.w("vault unhide", e) }
+                    }
                     out
                 }
                 rescanAwait(app, newPaths)
                 withContext(Dispatchers.IO) { Library.reload(app) }
-                Toast.makeText(
-                    act, if (newPaths.isNotEmpty()) R.string.unhidden_done else R.string.action_failed,
-                    Toast.LENGTH_SHORT
-                ).show()
+                report(act, R.string.unhidden_done, newPaths.size, list.size, noSpace)
                 onDone()
             } finally {
-                try { dlg.dismiss() } catch (e: Exception) { }
+                dlg.close()
             }
         }
+    }
+
+    private fun report(act: MediaActivity, doneMsg: Int, ok: Int, total: Int, noSpace: Int) {
+        val msg = when {
+            ok == total -> act.getString(doneMsg)
+            noSpace > 0 -> act.getString(R.string.bulk_result_space, ok, total, noSpace)
+            else -> act.getString(R.string.bulk_result, ok, total)
+        }
+        HMToast.makeText(act, msg, Toast.LENGTH_LONG).show()
     }
 
     @Suppress("DEPRECATION")
@@ -1048,18 +1073,34 @@ object PrivacyOps {
 
     // ---------- স্থায়ীভাবে মোছা ----------
     fun deleteForever(act: MediaActivity, videos: List<Video>, onDone: () -> Unit) {
-        val list = videos.mapNotNull { PrivacyStore.find(act, it) }
+        val list = PrivacyStore.findAll(act, videos)
         if (list.isEmpty()) return
         MaterialAlertDialogBuilder(act)
             .setMessage(act.getString(R.string.delete_files_q, list.size))
             .setPositiveButton(R.string.btn_delete) { _, _ ->
-                list.forEach {
-                    File(PrivacyStore.dir(act), it.file).delete()
-                    PrivacyStore.thumbFile(act, it.file).delete()
-                    PrivacyStore.remove(act, it.file)
+                val dlg = BulkProgress(act, list.size, cancellable = false, title = R.string.bulk_deleting, icon = R.drawable.ic_delete)
+                val app = act.applicationContext
+                BulkProgress.scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            val gone = mutableSetOf<String>()
+                            val dir = PrivacyStore.dir(app)
+                            for ((i, item) in list.withIndex()) {
+                                val f = File(dir, item.file)
+                                if (f.delete() || !f.exists()) {
+                                    File(dir, item.file + "t").delete()
+                                    gone += item.file
+                                }
+                                dlg.update(i + 1)
+                            }
+                            PrivacyStore.removeAll(app, gone)
+                        }
+                        HMToast.makeText(act, R.string.deleted, Toast.LENGTH_SHORT).show()
+                        onDone()
+                    } finally {
+                        dlg.close()
+                    }
                 }
-                Toast.makeText(act, R.string.deleted, Toast.LENGTH_SHORT).show()
-                onDone()
             }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()

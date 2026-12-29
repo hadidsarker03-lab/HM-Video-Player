@@ -44,7 +44,8 @@ class DownloadService : Service() {
 
     private fun base(): Notification =
         NotificationCompat.Builder(this, CH)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setSmallIcon(R.drawable.ic_download)
+            .setColor(androidx.core.content.ContextCompat.getColor(this, R.color.accent))
             .setContentTitle(getString(R.string.dl_running))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -91,10 +92,12 @@ class DownloadService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CH)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setSmallIcon(R.drawable.ic_download)
+            .setColor(androidx.core.content.ContextCompat.getColor(this, R.color.accent))
             .setContentTitle(name)
             .setContentText(if (indeterminate) getString(R.string.dl_running) else "$pct%")
             .setProgress(100, pct, indeterminate)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .addAction(0, getString(R.string.dl_cancel), cancel)
@@ -103,7 +106,8 @@ class DownloadService : Service() {
 
     private fun finalNote(id: Int, name: String, ok: Boolean, open: Uri?) {
         val b = NotificationCompat.Builder(this, CH)
-            .setSmallIcon(if (ok) android.R.drawable.stat_sys_download_done else android.R.drawable.stat_notify_error)
+            .setSmallIcon(if (ok) R.drawable.ic_check else R.drawable.ic_info)
+            .setColor(androidx.core.content.ContextCompat.getColor(this, R.color.accent))
             .setContentTitle(name)
             .setContentText(getString(if (ok) R.string.dl_done else R.string.dl_failed))
             .setAutoCancel(true)

@@ -59,18 +59,6 @@ object Anim {
         }
     }
 
-    // নিচের ট্যাবের আইকন লাফিয়ে উঠে একটু দুলে থামে
-    fun bounceNavIcon(nav: View, itemId: Int) {
-        val icon = nav.findViewById<View>(itemId)
-            ?.findViewById<View>(com.google.android.material.R.id.navigation_bar_item_icon_view) ?: return
-        icon.animate().cancel()
-        icon.scaleX = 0.55f
-        icon.scaleY = 0.55f
-        icon.rotation = -22f
-        icon.animate().scaleX(1f).scaleY(1f).rotation(0f)
-            .setDuration(760).setInterpolator(OvershootInterpolator(3.2f)).start()
-    }
-
     // আইকন বদলানোর সময় ঘুরে-ছোট হয়ে নতুনটা ঘুরে-বড় হয়ে আসে (প্লে/পজ ইত্যাদি)
     fun swapIcon(iv: ImageView, res: Int) {
         val old = iv.getTag(R.id.anim_res)

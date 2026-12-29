@@ -213,8 +213,6 @@ object SleepTimer {
 
     fun active() = endAt > SystemClock.elapsedRealtime()
 
-    fun remainingMinutes(): Int =
-        if (active()) ((endAt - SystemClock.elapsedRealtime() + 59_999L) / 60_000L).toInt() else 0
 }
 
 fun Player.safeSpeedLabel(): String {

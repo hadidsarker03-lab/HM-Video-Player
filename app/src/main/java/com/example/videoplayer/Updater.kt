@@ -4,9 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -17,7 +14,6 @@ import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 // অ্যাপ-ভেতরের আপডেট: নিজের GitHub রিপোর সর্বশেষ Release দেখে, SHA-256 মিলিয়ে APK ইনস্টল করায়
 object Updater {
@@ -36,16 +32,16 @@ object Updater {
     fun check(act: AppCompatActivity, manual: Boolean) {
         val prefs = AppSettings.prefs(act)
         if (!manual && System.currentTimeMillis() - prefs.getLong(KEY_LAST, 0L) < SIX_HOURS) return
-        if (manual) Toast.makeText(act, R.string.upd_checking, Toast.LENGTH_SHORT).show()
+        if (manual) HMToast.makeText(act, R.string.upd_checking, Toast.LENGTH_SHORT).show()
         Thread {
             val info = try { fetch() } catch (e: Exception) { Dbg.w("Updater.check", e); null }
             act.runOnUiThread {
                 if (act.isFinishing || act.isDestroyed) return@runOnUiThread
                 if (info != null) prefs.edit().putLong(KEY_LAST, System.currentTimeMillis()).apply()
                 when {
-                    info == null -> if (manual) Toast.makeText(act, R.string.upd_failed, Toast.LENGTH_LONG).show()
+                    info == null -> if (manual) HMToast.makeText(act, R.string.upd_failed, Toast.LENGTH_LONG).show()
                     info.code > BuildConfig.VERSION_CODE -> showOffer(act, info)
-                    else -> if (manual) Toast.makeText(act, R.string.upd_latest, Toast.LENGTH_SHORT).show()
+                    else -> if (manual) HMToast.makeText(act, R.string.upd_latest, Toast.LENGTH_SHORT).show()
                 }
             }
         }.start()
@@ -107,19 +103,10 @@ object Updater {
     }
 
     private fun download(act: AppCompatActivity, info: Info) {
-        val bar = ProgressBar(act, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        val pad = (20 * act.resources.displayMetrics.density).toInt()
-        val box = LinearLayout(act).apply {
-            setPadding(pad, pad, pad, 0)
-            addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        val cancelled = AtomicBoolean(false)
-        val dlg = MaterialAlertDialogBuilder(act)
-            .setTitle(R.string.upd_downloading)
-            .setView(box)
-            .setCancelable(false)
-            .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled.set(true) }
-            .show()
+        val dlg = BulkProgress(
+            act, 100, title = R.string.upd_downloading, icon = R.drawable.ic_download,
+            showCount = false, closeOnCancel = true
+        )
         Thread {
             var file: File? = null
             var ok = false
@@ -141,7 +128,7 @@ object Updater {
                         out.outputStream().use { os ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
-                                if (cancelled.get()) return@use
+                                if (dlg.stopped) return@use
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 os.write(buf, 0, n)
@@ -149,7 +136,7 @@ object Updater {
                                 done += n
                                 if (total > 0) {
                                     val pct = (done * 100 / total).toInt()
-                                    if (pct != lastPct) { lastPct = pct; act.runOnUiThread { bar.progress = pct } }
+                                    if (pct != lastPct) { lastPct = pct; dlg.update(pct) }
                                 }
                             }
                         }
@@ -162,13 +149,13 @@ object Updater {
             }
             val f = file
             act.runOnUiThread {
-                try { dlg.dismiss() } catch (e: Exception) { Dbg.w("Updater.dismiss", e) }
-                if (act.isFinishing || act.isDestroyed || cancelled.get()) { f?.delete(); return@runOnUiThread }
+                dlg.close()
+                if (act.isFinishing || act.isDestroyed || dlg.stopped) { f?.delete(); return@runOnUiThread }
                 when {
                     ok && f != null -> install(act, f)
                     else -> {
                         f?.delete()
-                        Toast.makeText(act, if (hashBad) R.string.upd_hash_bad else R.string.upd_failed, Toast.LENGTH_LONG).show()
+                        HMToast.makeText(act, if (hashBad) R.string.upd_hash_bad else R.string.upd_failed, Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -177,7 +164,7 @@ object Updater {
 
     private fun install(act: AppCompatActivity, file: File) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !act.packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(act, R.string.upd_perm, Toast.LENGTH_LONG).show()
+            HMToast.makeText(act, R.string.upd_perm, Toast.LENGTH_LONG).show()
             act.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${act.packageName}"))
             )
@@ -192,7 +179,7 @@ object Updater {
             )
         } catch (e: Exception) {
             Dbg.w("Updater.install", e)
-            Toast.makeText(act, R.string.upd_failed, Toast.LENGTH_LONG).show()
+            HMToast.makeText(act, R.string.upd_failed, Toast.LENGTH_LONG).show()
         }
     }
 }

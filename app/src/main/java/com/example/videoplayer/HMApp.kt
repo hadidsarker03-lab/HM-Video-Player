@@ -20,6 +20,7 @@ class HMApp : Application() {
         // প্রতিটি স্ক্রিনের আইকনে প্রেস-অ্যানিমেশন
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(a: Activity) {
+                HMToast.current = java.lang.ref.WeakReference(a)
                 Backgrounds.apply(a)
                 val d = a.window.decorView
                 d.post { Anim.attachTree(d) }
@@ -28,7 +29,9 @@ class HMApp : Application() {
                 Backgrounds.apply(a)
             }
             override fun onActivityStarted(a: Activity) {}
-            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {
+                if (HMToast.current?.get() === a) HMToast.current = null
+            }
             override fun onActivityStopped(a: Activity) {}
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {}

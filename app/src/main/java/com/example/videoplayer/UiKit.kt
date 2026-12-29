@@ -81,25 +81,6 @@ object UiKit {
         v.setOnClickListener { sw.toggle() }
     }
 
-    // ---------- নাম ----------
-    fun languageName(c: Context) = if (AppSettings.lang(c) == "bn") "বাংলা" else "English"
-
-    fun themeName(c: Context): String = c.getString(
-        when (AppSettings.themeMode(c)) {
-            "light" -> R.string.mode_light
-            "dark" -> R.string.mode_dark
-            else -> R.string.mode_system
-        }
-    )
-
-    fun layoutName(c: Context): String = c.getString(
-        when (AppSettings.viewMode(c)) {
-            AppSettings.VIEW_GRID -> R.string.layout_grid
-            AppSettings.VIEW_COMPACT -> R.string.layout_compact
-            else -> R.string.layout_list
-        }
-    )
-
     fun orientationName(c: Context): String = c.getString(
         when (AppSettings.rotation(c)) {
             1 -> R.string.rot_landscape
@@ -251,32 +232,6 @@ object UiKit {
         act.startActivity(android.content.Intent(act, ThemeActivity::class.java))
     }
 
-    private fun chooseThemeOld(act: AppCompatActivity, onDone: () -> Unit = {}) {
-        val modes = listOf("system", "light", "dark")
-        val labels = listOf(
-            act.getString(R.string.mode_system),
-            act.getString(R.string.mode_light),
-            act.getString(R.string.mode_dark)
-        )
-        val cur = modes.indexOf(AppSettings.themeMode(act)).coerceAtLeast(0)
-        choose(act, R.string.settings_theme, labels, cur) { i ->
-            AppSettings.setThemeMode(act, modes[i])
-            onDone()
-        }
-    }
-
-    fun chooseLayout(act: AppCompatActivity, onDone: () -> Unit = {}) {
-        val labels = listOf(
-            act.getString(R.string.layout_list),
-            act.getString(R.string.layout_grid),
-            act.getString(R.string.layout_compact)
-        )
-        choose(act, R.string.settings_layout, labels, AppSettings.viewMode(act)) { i ->
-            AppSettings.setViewMode(act, i)
-            onDone()
-        }
-    }
-
     fun chooseOrientation(act: AppCompatActivity, onDone: () -> Unit = {}) {
         val labels = listOf(
             act.getString(R.string.rot_auto),
@@ -322,7 +277,7 @@ object UiKit {
     fun manageScanList(act: AppCompatActivity) {
         val folders = MediaRepo.allVideoFolders(act)
         if (folders.isEmpty()) {
-            android.widget.Toast.makeText(act, R.string.scan_empty, android.widget.Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.scan_empty, android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         val hidden = AppSettings.hiddenFolders(act).toMutableSet()

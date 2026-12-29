@@ -30,7 +30,7 @@ import kotlin.math.roundToInt
 class EqSlider(ctx: Context) : View(ctx) {
     var minV = -1500
     var maxV = 1500
-    var accent = Color.parseColor("#FF8A1A")
+    var accent = Color.parseColor("#FF003C")
     var onChange: ((Int) -> Unit)? = null
     var value = 0
         set(v) {
@@ -39,9 +39,9 @@ class EqSlider(ctx: Context) : View(ctx) {
         }
 
     private val d = resources.displayMetrics.density
-    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#33808080") }
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#66651027") }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val knobPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#23262B") }
+    private val knobPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#15121B") }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2f * d }
 
     private fun padV() = 16f * d
@@ -85,7 +85,7 @@ class EqSlider(ctx: Context) : View(ctx) {
 // ঘোরানো নব (এনহান্সার)
 class KnobView(ctx: Context) : View(ctx) {
     var maxV = 1000
-    var accent = Color.parseColor("#FF8A1A")
+    var accent = Color.parseColor("#FF003C")
     var onChange: ((Int) -> Unit)? = null
     var value = 0
         set(v) {
@@ -99,7 +99,7 @@ class KnobView(ctx: Context) : View(ctx) {
         strokeWidth = 4f * d
         strokeCap = Paint.Cap.ROUND
     }
-    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#3A3D42") }
+    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#3B0715") }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
     private var lastY = 0f
 
@@ -109,7 +109,7 @@ class KnobView(ctx: Context) : View(ctx) {
         val cy = height / 2f
         val r = s / 2f - 6f * d
         val rect = RectF(cx - r, cy - r, cx + r, cy + r)
-        ring.color = Color.parseColor("#33808080")
+        ring.color = Color.parseColor("#66651027")
         c.drawArc(rect, 135f, 270f, false, ring)
         ring.color = accent
         c.drawArc(rect, 135f, 270f * value / maxV, false, ring)
@@ -143,7 +143,7 @@ object EqSheet {
 
     fun show(act: AppCompatActivity, onDone: () -> Unit) {
         if (!AudioFx.eqSupported()) {
-            Toast.makeText(act, R.string.eq_unsupported, Toast.LENGTH_SHORT).show()
+            HMToast.makeText(act, R.string.eq_unsupported, Toast.LENGTH_SHORT).show()
             return
         }
         val accent = UiKit.accent(act)

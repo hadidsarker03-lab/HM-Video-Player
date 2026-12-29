@@ -36,8 +36,8 @@ object Backgrounds {
 
     fun assetKeys(ctx: Context): List<String> {
         assetCache?.let { return it }
-        // শুধু নতুন ওয়ালপেপার (w01.jpg…); রিপোজিটরিতে পুরনো bg_XX.jpg থেকে গেলেও দেখাবে না
-        val l = (ctx.assets.list(DIR) ?: emptyArray()).filter { Regex("w\\d+\\.jpg").matches(it) }.sorted().map { "asset:$it" }
+        // শুধু নতুন ওয়ালপেপার (w01.webp…); রিপোজিটরিতে পুরনো .jpg থেকে গেলেও দেখাবে না
+        val l = (ctx.assets.list(DIR) ?: emptyArray()).filter { Regex("w\\d+\\.webp").matches(it) }.sorted().map { "asset:$it" }
         assetCache = l
         return l
     }
@@ -197,7 +197,7 @@ object Backgrounds {
     // আগের সাদাটে ওয়ালপেপার সরানো হয়েছে (এই কী এখন কোনো ছবির সাথে মেলে না)
     const val WHITE = "asset:__removed__"
     // ট্রান্সপারেন্ট মোডে কিছু বাছা না থাকলে প্রথম ছবি
-    private const val DARK_DEFAULT = "asset:w01.jpg"
+    private const val DARK_DEFAULT = "asset:w01.webp"
 
     // এখন ডার্ক মোড চলছে কি (থিম সেটিং অনুযায়ী; সিস্টেম হলে ফোনের সেটিং)
     fun isDark(ctx: Context): Boolean = if (AppSettings.fur(ctx)) true else when (AppSettings.themeMode(ctx)) {
@@ -212,7 +212,9 @@ object Backgrounds {
     // লাইট ও ডার্ক মোডের ওয়ালপেপার আলাদা আলাদা মনে রাখা হয়; মোড বদলালে নিজে থেকেই সেটা আসে
     fun selected(ctx: Context): String {
         val dark = isDark(ctx)
-        val v = valid(ctx, AppSettings.prefs(ctx).getString(selKey(dark), null))
+        // আগের সংস্করণে বাছাই করা .jpg অ্যাসেট এখন .webp
+        val saved = AppSettings.prefs(ctx).getString(selKey(dark), null)
+        val v = valid(ctx, if (saved?.startsWith("asset:") == true) saved.replace(".jpg", ".webp") else saved)
         val glass = AppSettings.glass(ctx)
         if (dark) {
             val d = if (v == null || v == WHITE) NONE else v
@@ -331,8 +333,8 @@ object Backgrounds {
             }
             val dir = File(ctx.filesDir, DIR)
             dir.mkdirs()
-            val name = "u" + System.currentTimeMillis() + ".jpg"
-            File(dir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 94, it) }
+            val name = "u" + System.currentTimeMillis() + ".webp"
+            File(dir, name).outputStream().use { bmp.compress(@Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP, 90, it) }
             bmp.recycle()
             "file:$name"
         } catch (e: Exception) {

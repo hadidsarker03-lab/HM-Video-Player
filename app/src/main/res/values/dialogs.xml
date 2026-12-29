@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.HM.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/Shape.HM.Dialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/HM.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/HM.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/HM.Dialog.Primary</item>
+        <item name="buttonBarNegativeButtonStyle">@style/HM.Dialog.Secondary</item>
+        <item name="android:windowAnimationStyle">@style/HM.Dialog.Anim</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+    </style>
+    <style name="Shape.HM.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="HM.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="HM.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">14.5sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+    <style name="HM.Dialog.Primary" parent="Widget.Material3.Button">
+        <item name="android:minWidth">96dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+    <style name="HM.Dialog.Secondary" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="cornerRadius">16dp</item>
+    </style>
+    <style name="HM.Dialog.Anim" parent="">
+        <item name="android:windowEnterAnimation">@anim/hm_pop_in</item>
+        <item name="android:windowExitAnimation">@anim/hm_pop_out</item>
+    </style>
+</resources>

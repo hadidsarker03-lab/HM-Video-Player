@@ -46,23 +46,12 @@ object AppSettings {
     @Suppress("UNUSED_PARAMETER")
     fun fur(c: Context): Boolean = false
 
-    fun setFur(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean("fur", on).apply()
-        AppCompatDelegate.setDefaultNightMode(nightModeFor(themeMode(c), c))
-    }
-
-    fun nightModeFor(mode: String, c: Context? = null): Int = if (c != null && fur(c)) AppCompatDelegate.MODE_NIGHT_YES else when (mode) {
-        "light" -> AppCompatDelegate.MODE_NIGHT_NO
-        "dark" -> AppCompatDelegate.MODE_NIGHT_YES
-        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-    }
+    // অ্যাপ সবসময় ডার্ক (Black + Neon Red প্যালেট)
+    @Suppress("UNUSED_PARAMETER")
+    fun nightModeFor(mode: String, c: Context? = null): Int = AppCompatDelegate.MODE_NIGHT_YES
 
     // ট্রান্সপারেন্ট (গ্লাস) ইন্টারফেস (ডিফল্ট: চালু)
     fun glass(c: Context): Boolean = prefs(c).getBoolean("glass", false)
-
-    fun setGlass(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean("glass", on).apply()
-    }
 
     fun themeRes(c: Context): Int =
         if (fur(c)) R.style.Theme_HMPlayer_Fur
@@ -122,22 +111,16 @@ object AppSettings {
     // বর্তমান ব্যাকগ্রাউন্ডের আনুমানিক রং (হালকা/গাঢ় মোড বা ওয়ালপেপার অনুযায়ী)
     fun effectiveBg(c: Context): Int {
         if (!fur(c) && !glass(c) && Backgrounds.hasWallpaper(c)) {
-            return if (Backgrounds.isLight(c, Backgrounds.selected(c))) 0xFFE8EAEF.toInt() else 0xFF1E2026.toInt()
+            return if (Backgrounds.isLight(c, Backgrounds.selected(c))) 0xFFE8EAEF.toInt() else 0xFF15121B.toInt()
         }
-        val night = when (themeMode(c)) {
-            "light" -> false
-            "dark" -> true
-            else -> (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-        }
-        return if (night) 0xFF24272D.toInt() else 0xFFDFE4EC.toInt()
+        return 0xFF050508.toInt()
     }
 
     // এই লেখার রং বর্তমান ব্যাকগ্রাউন্ডে পড়া যায় কি? (হালকা থিমে সাদা/হালকা রং হারিয়ে যায়)
     fun textColorUsable(c: Context, color: Int): Boolean =
         androidx.core.graphics.ColorUtils.calculateContrast(color or 0xFF000000.toInt(), effectiveBg(c)) >= 2.5
 
-    fun autoTint(c: Context): Boolean = prefs(c).getBoolean("auto_tint", true)
+    fun autoTint(c: Context): Boolean = prefs(c).getBoolean("auto_tint", false)
 
     fun setAutoTint(c: Context, on: Boolean) {
         prefs(c).edit().putBoolean("auto_tint", on).apply()
@@ -277,12 +260,6 @@ object AppSettings {
     const val HW_PLUS = 1
     fun hwMode(c: Context): Int = prefs(c).getInt("hw_mode", HW)
     fun setHwMode(c: Context, m: Int) = prefs(c).edit().putInt("hw_mode", m).apply()
-
-    fun shortcutsOn(c: Context): Boolean = prefs(c).getBoolean("sc_on", true)
-
-    fun setShortcutsOn(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean("sc_on", on).apply()
-    }
 
     // লুকানো শর্টকাটের কী-গুলো (কমা দিয়ে আলাদা)
     fun hiddenShortcuts(c: Context): Set<String> =
