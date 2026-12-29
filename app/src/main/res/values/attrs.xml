@@ -9,6 +9,7 @@
     <attr name="hmText" format="color" />
     <attr name="hmTextSecondary" format="color" />
     <attr name="hmFur10" format="reference|color" />
+    <attr name="hmFur14" format="reference|color" />
     <attr name="hmFur16" format="reference|color" />
     <attr name="hmFur20" format="reference|color" />
     <attr name="hmFur22" format="reference|color" />

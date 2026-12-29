@@ -158,3 +158,6 @@ xml/hm_file_paths.xml
 anim/hm_zoom_in.xml
 anim/hm_zoom_out.xml
 values/wallpaper_tints.xml
+values/dialogs.xml
+anim/hm_pop_in.xml
+anim/hm_pop_out.xml
