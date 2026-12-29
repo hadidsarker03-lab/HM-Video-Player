@@ -1,2 +1,0 @@
--keep class com.hm.hmplayer.extras.HMDemuxer { *; }
--keep class com.hm.hmplayer.extras.HMVideoNative { *; }
