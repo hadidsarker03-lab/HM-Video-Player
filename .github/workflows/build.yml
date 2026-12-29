@@ -41,7 +41,41 @@ jobs:
 
       # রিপোর পুরনো ডুপ্লিকেট ফোল্ডার/ফাইল মুছে ফেলে
       - name: Remove duplicate leftovers
-        run: rm -rf proj HM-Video-Player-main Extras.kt
+        run: |
+          rm -rf proj HM-Video-Player-main Extras.kt hmplayer-extras icons-svg SETUP.md
+          # ওয়ালপেপার এখন .webp; রিপোতে থেকে যাওয়া পুরনো .jpg মুছে দেয়
+          rm -f app/src/main/assets/backgrounds/*.jpg app/src/main/assets/backgrounds_t/*.jpg
+          # অব্যবহৃত সোর্স ও রিসোর্স রিপো থেকেও মুছে দেয়
+          rm -f \
+            app/src/main/java/com/example/videoplayer/AniApi.kt \
+            app/src/main/java/com/example/videoplayer/AnimeDetailActivity.kt \
+            app/src/main/java/com/example/videoplayer/ArchiveActivity.kt \
+            app/src/main/java/com/example/videoplayer/ArchiveApi.kt \
+            app/src/main/java/com/example/videoplayer/DiscoverActivity.kt \
+            app/src/main/java/com/example/videoplayer/LiveTvActivity.kt \
+            app/src/main/java/com/example/videoplayer/Tracker.kt \
+            app/src/main/java/com/example/videoplayer/TvServers.kt \
+            app/src/main/java/com/example/videoplayer/VlcPlayerActivity.kt \
+            app/src/main/res/color/nav_item.xml \
+            app/src/main/res/drawable-nodpi/splash_logo.png \
+            app/src/main/res/drawable/bg_check_box.xml \
+            app/src/main/res/drawable/bg_duration.xml \
+            app/src/main/res/drawable/bg_glass_panel.xml \
+            app/src/main/res/drawable/bg_indicator.xml \
+            app/src/main/res/drawable/bg_nav_glass.xml \
+            app/src/main/res/drawable/bg_nav_item.xml \
+            app/src/main/res/drawable/bg_option.xml \
+            app/src/main/res/drawable/bg_option_selected.xml \
+            app/src/main/res/drawable/bg_player_border.xml \
+            app/src/main/res/drawable/bg_segment_track.xml \
+            app/src/main/res/drawable/bg_shortcut_bar.xml \
+            app/src/main/res/drawable/bg_top_gradient.xml \
+            app/src/main/res/drawable/ic_add.xml \
+            app/src/main/res/drawable/ic_tune.xml \
+            app/src/main/res/drawable/splash_logo.png \
+            app/src/main/res/layout/page_settings.xml \
+            app/src/main/res/menu/bottom_nav.xml \
+            app/src/main/res/raw/splash_intro.mp4
 
       - name: Save files to repo
         run: |
@@ -79,21 +113,6 @@ jobs:
           else
             echo "No signing secrets; release will use the debug key"
           fi
-
-      # FFmpeg (WMV/RealVideo/APE ইত্যাদির ডিকোডার) একবার বিল্ড হয়ে ক্যাশে থাকে
-      - name: Cache FFmpeg libs
-        id: ffcache
-        uses: actions/cache@v4
-        with:
-          path: hmplayer-extras/ffmpeg-out
-          key: ffmpeg-n6.1.1-${{ hashFiles('hmplayer-extras/scripts/build_ffmpeg.sh') }}
-
-      - name: Build FFmpeg libs
-        if: steps.ffcache.outputs.cache-hit != 'true'
-        run: |
-          git clone --depth 1 --branch n6.1.1 https://github.com/FFmpeg/FFmpeg.git "$RUNNER_TEMP/ffmpeg-src"
-          rm -rf hmplayer-extras/ffmpeg-out
-          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}" bash hmplayer-extras/scripts/build_ffmpeg.sh "$RUNNER_TEMP/ffmpeg-src" "$PWD/hmplayer-extras/ffmpeg-out/arm64-v8a"
 
       - name: Build release and debug APK
         run: gradle assembleRelease assembleDebug --no-daemon
