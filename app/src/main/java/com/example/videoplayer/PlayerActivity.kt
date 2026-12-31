@@ -574,7 +574,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     // সার্ভিসের প্লেয়ারে এই একই ফাইলগুলো (একই ক্রমে) আগে থেকেই লোড করা আছে কি না
-    private fun alreadyLoaded(c: MediaController): Boolean {
+    private fun alreadyLoaded(c: Player): Boolean {
         if (c.mediaItemCount != uris.size || c.mediaItemCount == 0) return false
         if (c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED) return false
         for (i in uris.indices) {
@@ -583,7 +583,7 @@ class PlayerActivity : AppCompatActivity() {
         return true
     }
 
-    private fun loadItems(c: MediaController) {
+    private fun loadItems(c: Player) {
         // নতুন তালিকা: আবার ExoPlayer দিয়ে শুরু (সে না পারলে নিজে VLC-তে বদলাবে)
         PlaybackService.useExo()
         val items = uris.mapIndexed { i, u ->

@@ -11,6 +11,12 @@
 - Added the new Kotlin source file to `app/kept-sources.txt`, because the project’s `removeStaleSources` Gradle task otherwise deletes files not listed there.
 - Existing UI, theme, player engine, PlaybackService, and dependencies were left unchanged.
 
+## GitHub Actions build-log correction
+
+- The uploaded GitHub Actions log showed one actual Kotlin compilation error in `PlayerActivity.kt`: `player` is declared as the Media3 `Player` interface, but `loadItems()` accepted the narrower `MediaController` type.
+- Updated both `loadItems()` and `alreadyLoaded()` to accept `Player`, which matches the activity field and the Media3 API used by those methods. This removes the reported type mismatch without changing playback behavior.
+- The log did not show another Kotlin/compiler failure. The manifest `tools:replace` notices and native-library strip notices were warnings, not the cause of the failed build.
+
 ## Static validation performed
 
 - `AndroidManifest.xml` parsed successfully as XML.
