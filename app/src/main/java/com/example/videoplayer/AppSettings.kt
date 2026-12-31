@@ -102,10 +102,10 @@ object AppSettings {
 
     // নতুন তালিকা চালুর পর পুরনো পছন্দের নম্বর মিলত না, তাই আলাদা চাবি (পুরনোটা নিজে ডিফল্টে ফিরবে)
     fun textIndex(c: Context): Int =
-        prefs(c).getInt("text_color_v2", 0).coerceIn(0, textStyles.size - 1)
+        prefs(c).getInt("text_color_v3", 0).coerceIn(0, textStyles.size - 1)
 
     fun setTextIndex(c: Context, i: Int) {
-        prefs(c).edit().putInt("text_color_v2", i).apply()
+        prefs(c).edit().putInt("text_color_v3", i).apply()
     }
 
     // বর্তমান ব্যাকগ্রাউন্ডের আনুমানিক রং (হালকা/গাঢ় মোড বা ওয়ালপেপার অনুযায়ী)

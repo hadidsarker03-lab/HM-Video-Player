@@ -8,14 +8,14 @@
 
     <FrameLayout
         android:id="@+id/scCircle"
-        android:layout_width="38dp"
-        android:layout_height="38dp"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
         android:background="@drawable/bg_shortcut">
 
         <ImageView
             android:id="@+id/scIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no" />
 
@@ -34,12 +34,13 @@
         android:id="@+id/scLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="5dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="2"
         android:paddingHorizontal="4dp"
         android:paddingVertical="1dp"
         android:textColor="#FFFFFF"
-        android:textSize="10sp" />
+        android:textSize="10sp"
+        android:fontFamily="sans" />
 </LinearLayout>

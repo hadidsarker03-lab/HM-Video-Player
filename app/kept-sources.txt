@@ -42,3 +42,5 @@ VlcPlayer.kt
 WallpaperTints.kt
 BulkProgress.kt
 HMToast.kt
+
+ExternalMediaIntent.kt

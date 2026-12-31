@@ -61,16 +61,18 @@
 
     <!-- ফার (প্লাশ) থিম: কালো পশমি টেক্সচার, নরম ফোলা বোতাম -->
     <style name="Theme.HMPlayer.Fur">
-        <item name="colorPrimary">#E6E6EA</item>
-        <item name="colorOnPrimary">#121214</item>
-        <item name="colorSurface">#121213</item>
-        <item name="colorOnSurface">#E8E8EC</item>
-        <item name="colorSecondaryContainer">#1A1A1C</item>
-        <item name="colorOnSecondaryContainer">#E8E8EC</item>
-        <item name="colorSurfaceContainer">#161617</item>
-        <item name="colorSurfaceContainerHigh">#161617</item>
-        <item name="android:colorBackground">#0B0B0C</item>
-        <item name="android:windowBackground">#0B0B0C</item>
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSecondary">@color/accent_bright</item>
+        <item name="colorError">@color/accent_bright</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSecondaryContainer">@color/deep_red</item>
+        <item name="colorOnSecondaryContainer">@color/text_primary</item>
+        <item name="colorSurfaceContainer">@color/dialog_bg</item>
+        <item name="colorSurfaceContainerHigh">@color/dialog_bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>

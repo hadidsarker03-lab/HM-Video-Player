@@ -439,7 +439,7 @@
                 android:layout_weight="1"
                 android:progressBackgroundTint="#55FFFFFF"
                 android:progressTint="?attr/colorPrimary"
-                android:secondaryProgressTint="#88FFFFFF"
+                android:secondaryProgressTint="#00000000"
                 android:thumbTint="?attr/colorPrimary" />
 
             <TextView
@@ -565,7 +565,7 @@
     <!-- ভলিউম (ডানে) ও ব্রাইটনেস (বামে) স্লাইডার-পিল -->
     <com.example.videoplayer.LevelPill
         android:id="@+id/volumePill"
-        android:layout_width="64dp"
+        android:layout_width="104dp"
         android:layout_height="190dp"
         android:layout_gravity="end|center_vertical"
         android:layout_marginEnd="28dp"

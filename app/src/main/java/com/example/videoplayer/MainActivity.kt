@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.FrameLayout
@@ -47,6 +49,10 @@ class MainActivity : MediaActivity() {
     private lateinit var btnView: ImageView
     private lateinit var content: View
     private lateinit var recycler: RecyclerView
+    private lateinit var scrollHeader: View
+    private var headerExpandedHeight = 0
+    private var headerAnimator: ValueAnimator? = null
+    private var headerCollapsed = false
     private lateinit var progress: ProgressBar
     private lateinit var emptyBox: View
     private lateinit var emptyIcon: ImageView
@@ -94,6 +100,26 @@ class MainActivity : MediaActivity() {
 
     private class MeCell(val icon: Int, val label: Int, val action: () -> Unit)
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openExternalMedia(intent)
+    }
+
+    private fun openExternalMedia(source: Intent?) {
+        val media = ExternalMediaIntent.resolve(this, source) ?: return
+        val launch = Intent(this, PlayerActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            putExtra(PlayerActivity.EXTRA_URI, media.uri.toString())
+            putExtra(PlayerActivity.EXTRA_TITLE, media.title)
+            putExtra(PlayerActivity.EXTRA_AUDIO, media.isAudio)
+            // Forward the provider grant to the non-exported player activity.
+            setDataAndType(media.uri, media.mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(launch)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AppSettings.applyTheme(this)
         super.onCreate(savedInstanceState)
@@ -109,6 +135,7 @@ class MainActivity : MediaActivity() {
         }
 
         setContentView(R.layout.activity_main)
+        if (savedInstanceState == null) openExternalMedia(intent)
         // হোম স্ক্রিন উইজেট থেকে "স্ট্রিম" চাপলে সরাসরি লিংকের ডায়ালগ খোলে
         if (savedInstanceState == null && intent?.getBooleanExtra("open_stream", false) == true) {
             window.decorView.post { showStreamDialog() }
@@ -128,6 +155,23 @@ class MainActivity : MediaActivity() {
         recycler.setHasFixedSize(true)
         recycler.setItemViewCacheSize(14)
         recycler.itemAnimator = null
+        scrollHeader = findViewById(R.id.scrollHeader)
+        scrollHeader.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (!headerCollapsed && headerAnimator == null && scrollHeader.height > 0) {
+                headerExpandedHeight = scrollHeader.height
+            }
+        }
+        recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(rv, dx, dy)
+                if (tab == TAB_ME || query.isNotBlank()) return
+                if (dy > 5 && rv.canScrollVertically(1)) {
+                    animateHeader(false)
+                } else if (dy < -5) {
+                    animateHeader(true)
+                }
+            }
+        })
         progress = findViewById(R.id.progress)
         emptyBox = findViewById(R.id.emptyBox)
         emptyIcon = findViewById(R.id.emptyIcon)
@@ -344,6 +388,50 @@ class MainActivity : MediaActivity() {
         TAB_MUSIC -> R.id.nav_audio
         TAB_ME -> R.id.nav_me
         else -> R.id.nav_video
+    }
+
+    // Scroll up hides the top controls; scroll down brings them back smoothly.
+    private fun animateHeader(show: Boolean) {
+        if (!::scrollHeader.isInitialized) return
+        if (show == !headerCollapsed && headerAnimator == null) return
+        if (headerExpandedHeight <= 0) headerExpandedHeight = scrollHeader.height
+        if (headerExpandedHeight <= 0) return
+
+        headerAnimator?.cancel()
+        val lp = scrollHeader.layoutParams
+        val start = if (lp.height >= 0) lp.height else scrollHeader.height
+        val target = if (show) headerExpandedHeight else 0
+        if (start == target) {
+            headerCollapsed = !show
+            return
+        }
+        headerCollapsed = !show
+        val animator = ValueAnimator.ofInt(start, target)
+        headerAnimator = animator
+        animator.duration = 230L
+        animator.interpolator = DecelerateInterpolator(1.7f)
+        animator.addUpdateListener {
+            scrollHeader.layoutParams = scrollHeader.layoutParams.apply {
+                height = it.animatedValue as Int
+            }
+            scrollHeader.alpha = (scrollHeader.height.toFloat() /
+                headerExpandedHeight.coerceAtLeast(1)).coerceIn(0f, 1f)
+        }
+        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                if (headerAnimator === animator) headerAnimator = null
+                if (show) {
+                    scrollHeader.layoutParams = scrollHeader.layoutParams.apply {
+                        height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    }
+                    scrollHeader.alpha = 1f
+                }
+            }
+            override fun onAnimationCancel(animation: android.animation.Animator) {
+                if (headerAnimator === animator) headerAnimator = null
+            }
+        })
+        animator.start()
     }
 
     // ---------- মিডিয়া লোড ----------

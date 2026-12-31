@@ -47,6 +47,12 @@ object MediaRepo {
                     val folderCol = c.getColumnIndex("bucket_display_name")
                     while (c.moveToNext()) {
                         val id = c.getLong(idCol)
+                        // কোডের .ts (TypeScript) ফাইল ভিডিও হিসেবে উঠে আসে: ছোট আর দৈর্ঘ্য শূন্য হলে বাদ
+                        val file = (if (nameCol >= 0) c.getString(nameCol) else null)?.lowercase() ?: ""
+                        if (!audio && (file.endsWith(".ts") || file.endsWith(".mts")) &&
+                            (durCol < 0 || c.getLong(durCol) <= 0L) &&
+                            sizeCol >= 0 && c.getLong(sizeCol) < 512L * 1024
+                        ) continue
                         list += Video(
                             id = id,
                             uri = ContentUris.withAppendedId(collection, id),

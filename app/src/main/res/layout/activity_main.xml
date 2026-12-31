@@ -8,6 +8,14 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/scrollHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+    <LinearLayout
         android:id="@+id/headerRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -158,6 +166,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
         </HorizontalScrollView>
+    </LinearLayout>
+
     </LinearLayout>
 
     <FrameLayout

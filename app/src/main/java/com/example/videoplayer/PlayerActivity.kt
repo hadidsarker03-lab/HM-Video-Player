@@ -416,6 +416,16 @@ class PlayerActivity : AppCompatActivity() {
         volumePill = findViewById(R.id.volumePill)
         brightPill = findViewById(R.id.brightPill)
         volumePill.setSide(true)
+        volumePill.setDualControl(true)
+        volumePill.onBoostChanged = { value ->
+            AppSettings.setFx(this, "boost", value)
+            AudioFx.applyAll(this)
+            updateShortcutStates()
+        }
+        volumePill.onVolumeChanged = { value ->
+            val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            applyVolume(value, max)
+        }
         brightPill.setSide(false)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
@@ -446,6 +456,28 @@ class PlayerActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val external = ExternalMediaIntent.resolve(this, intent) ?: return
+        uris = listOf(external.uri.toString())
+        titles = listOf(external.title)
+        isAudio = external.isAudio
+        audioFlags = booleanArrayOf(external.isAudio)
+        savedIndex = 0
+        savedPosition = 0L
+        savedPlayWhenReady = true
+        needLoad = true
+        hideEndCard()
+        player?.let { controller ->
+            loadItems(controller)
+            onItemChanged(controller.currentMediaItem)
+            applyVideoDisplay()
+            updateShortcutStates()
+            updateProgress()
+        }
     }
 
     override fun onStart() {
@@ -1128,7 +1160,16 @@ class PlayerActivity : AppCompatActivity() {
             Shortcut.SLEEP -> PlayerDialogs.sleep(this) { updateShortcutStates() }
             Shortcut.AB -> toggleAB()
             Shortcut.AUDIO_FX -> PlayerDialogs.audioEffect(this)
-            Shortcut.BOOST -> PlayerDialogs.booster(this) { updateShortcutStates() }
+            Shortcut.BOOST -> {
+                val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                val level = audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
+                volumePill.setLevel(level * (player?.volume ?: 1f))
+                volumePill.setBoostLevel(AppSettings.fx(this, "boost"))
+                volumePill.setIcon(R.drawable.ic_volume)
+                if (volumePill.visibility != View.VISIBLE || volumePill.alpha < 1f) volumePill.slideIn()
+                handler.removeCallbacks(hideLevels)
+                handler.postDelayed(hideLevels, 5000)
+            }
             Shortcut.EQ -> PlayerDialogs.equalizer(this) { updateShortcutStates() }
             Shortcut.SPEED -> p?.let {
                 PlayerDialogs.speed(this, it) {
@@ -1436,9 +1477,11 @@ class PlayerActivity : AppCompatActivity() {
     private fun panelTitle(res: Int): View {
         val t = TextView(this)
         t.setText(res)
-        t.setTextColor(0xFFFFFFFF.toInt())
+        t.setTextColor(0xFFF5F5FA.toInt())
         t.textSize = 12f
-        t.setPadding(UiKit.dp(this, 4), UiKit.dp(this, 14), 0, UiKit.dp(this, 6))
+        t.setTypeface(null, android.graphics.Typeface.BOLD)
+        t.letterSpacing = 0.035f
+        t.setPadding(UiKit.dp(this, 5), UiKit.dp(this, 17), 0, UiKit.dp(this, 8))
         return t
     }
 
@@ -1459,7 +1502,15 @@ class PlayerActivity : AppCompatActivity() {
                 v.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 v.findViewById<ImageView>(R.id.scIcon).setImageResource(cell.icon)
                 v.findViewById<TextView>(R.id.scLabel).setText(cell.label)
-                v.setOnClickListener { cell.action() }
+                v.isClickable = true
+                v.setOnClickListener {
+                    v.animate().cancel()
+                    v.scaleX = 0.94f
+                    v.scaleY = 0.94f
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(150L)
+                        .setInterpolator(DecelerateInterpolator()).start()
+                    cell.action()
+                }
                 if (cell.label == R.string.p_fav) favCell = v
                 cell.key?.let { shortcutViews[it] = v }
                 row.addView(v)
@@ -1536,22 +1587,29 @@ class PlayerActivity : AppCompatActivity() {
         row.addView(small, LinearLayout.LayoutParams(UiKit.dp(this, 20), UiKit.dp(this, 20)))
         val bar = SeekBar(this)
         bar.max = 100
-        bar.progressTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
-        bar.thumbTintList = ColorStateList.valueOf(0xFFFFFFFF.toInt())
+        bar.progressTintList = ColorStateList.valueOf(0xFFFF174F.toInt())
+        bar.progressBackgroundTintList = ColorStateList.valueOf(0xFF48434D.toInt())
+        bar.thumbTintList = ColorStateList.valueOf(0xFFF5F5FA.toInt())
         val lp = window.attributes
         bar.progress = ((if (lp.screenBrightness < 0) 0.5f else lp.screenBrightness) * 100).toInt()
+        row.addView(bar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val value = TextView(this)
+        value.text = "${bar.progress}%"
+        value.setTextColor(0xFFF5F5FA.toInt())
+        value.textSize = 10f
+        value.setPadding(UiKit.dp(this, 5), 0, UiKit.dp(this, 5), 0)
+        row.addView(value)
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+                value.text = "$progress%"
                 if (!fromUser) return
                 val a = window.attributes
                 a.screenBrightness = (progress / 100f).coerceIn(0.02f, 1f)
                 window.attributes = a
             }
-
             override fun onStartTrackingTouch(sb: SeekBar) {}
             override fun onStopTrackingTouch(sb: SeekBar) {}
         })
-        row.addView(bar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val big = ImageView(this)
         big.setImageResource(R.drawable.ic_brightness)
         row.addView(big, LinearLayout.LayoutParams(UiKit.dp(this, 26), UiKit.dp(this, 26)))
@@ -1726,7 +1784,7 @@ class PlayerActivity : AppCompatActivity() {
         val lp = morePanel.layoutParams as android.widget.FrameLayout.LayoutParams
         if (panelIsPortrait()) {
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT
-            lp.height = (resources.displayMetrics.heightPixels * 0.58f).toInt()
+            lp.height = (resources.displayMetrics.heightPixels * 0.78f).toInt()
             lp.gravity = android.view.Gravity.BOTTOM
         } else {
             lp.width = UiKit.dp(this, 360)
@@ -1734,7 +1792,7 @@ class PlayerActivity : AppCompatActivity() {
             lp.gravity = android.view.Gravity.END
         }
         morePanel.layoutParams = lp
-        morePanel.setBackgroundColor(0xB3101418.toInt())
+        morePanel.setBackgroundResource(R.drawable.bg_side_panel)
     }
 
     private fun panelHiddenOffset(): Float =
@@ -1750,12 +1808,12 @@ class PlayerActivity : AppCompatActivity() {
         if (panelIsPortrait()) {
             morePanel.translationX = 0f
             morePanel.translationY = panelHiddenOffset()
-            morePanel.animate().translationY(0f).setDuration(220)
+            morePanel.animate().translationY(0f).setDuration(260)
                 .setInterpolator(DecelerateInterpolator()).start()
         } else {
             morePanel.translationY = 0f
             morePanel.translationX = panelHiddenOffset()
-            morePanel.animate().translationX(0f).setDuration(220)
+            morePanel.animate().translationX(0f).setDuration(260)
                 .setInterpolator(DecelerateInterpolator()).start()
         }
     }
@@ -1986,7 +2044,7 @@ class PlayerActivity : AppCompatActivity() {
         val dur = if (p.duration == C.TIME_UNSET) 0L else p.duration.coerceAtLeast(0L)
         seekBar.max = dur.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         seekBar.progress = p.currentPosition.coerceIn(0L, dur).toInt()
-        seekBar.secondaryProgress = p.bufferedPosition.coerceIn(0L, dur).toInt()
+        seekBar.secondaryProgress = 0 // Local video: buffered/secondary line hidden
         posText.text = p.currentPosition.coerceAtLeast(0L).toTimeString()
         durText.text = dur.toTimeString()
     }
@@ -2233,6 +2291,7 @@ class PlayerActivity : AppCompatActivity() {
                         volLevel = (volLevel + dy / (playerView.height * 0.8f)).coerceIn(0f, 1f)
                         applyVolume(volLevel, max)
                         showLevel(volumePill, volLevel, if (volLevel <= 0f) R.drawable.ic_volume_off else R.drawable.ic_volume)
+                        volumePill.setBoostLevel(AppSettings.fx(this@PlayerActivity, "boost"))
                     }
                     else -> {}
                 }
