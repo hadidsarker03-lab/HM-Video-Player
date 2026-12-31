@@ -92,7 +92,6 @@ object PlayerDialogs {
         parent.addView(bar)
     }
 
-        else "$hz Hz"
 
     fun equalizer(act: AppCompatActivity, onDone: () -> Unit = {}) {
         EqSheet.show(act, onDone)
